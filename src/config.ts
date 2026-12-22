@@ -10,7 +10,7 @@ export const SITE = {
   tiktok: { handle: '@vesprowallpapers', url: 'https://www.tiktok.com/@vesprowallpapers' },
   facebook: { handle: 'VesproWallpapers', url: 'https://www.facebook.com/profile.php?id=61595295119122' },
   locale: 'en',
-  ogImage: '/img/previews/d29.webp',
+  ogImage: '/img/previews/d29.webp?v=lg1',
   metaPixelId: '1665089428567245',
   clarityId: 'yyby7xt2qu',
 };

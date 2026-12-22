@@ -3,7 +3,7 @@
 import { PRODUCTS, formatPrice, upgradePrice } from './products.js';
 
 const SITE = process.env.SITE_URL || 'https://www.vesprowallpapers.com';
-export const emailImage = (key) => `${SITE}/img/email/${key}.jpg`;
+export const emailImage = (key) => `${SITE}/img/email/${key}.jpg?v=lg1`;
 
 // Ordem das coleções sugeridas: as mais procuradas primeiro.
 const SUGGEST = ['signature', 'shadows', 'cars', 'ocean', 'cities', 'sporting', 'winter', 'animals', 'still-life'];

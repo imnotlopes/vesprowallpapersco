@@ -21,7 +21,7 @@ interface Props {
 const { page, eyebrow, h1, lead, items, previews = [], phone = false, faq = [] } = Astro.props;
 const related = ['oil', 'macbook', 'desktop', 'iphone', 'ultrawide', 'free'].map((k) => PAGES[k]).filter((p) => p.path !== page.path);
 const themes = Object.values(THEMES).filter((t) => themeIndexable(t.key));
-const ogImage = items?.length ? `/img/w/${items[0].slug}.webp` : previews[0];
+const ogImage = items?.length ? `/img/w/${items[0].slug}.webp?v=lg1` : previews[0];
 ---
 <Base page={page} pageType="hub" image={ogImage}>
   <section class="section">

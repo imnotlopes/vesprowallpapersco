@@ -34,7 +34,7 @@ const REPS = 4; // 2 metades iguais, cada uma mais larga que 2560px (o loop não
         {Array.from({ length: REPS }).map((_, r) => photos.map((p) => (
           <div class="cm__item" aria-hidden={r > 0 ? 'true' : undefined}>
             <div class="cm__card cm__photo" style={`--r:${p.w}/${p.h}`}>
-              <img src={`/img/home/${p.f}.webp`} alt={r > 0 ? '' : p.alt} width={p.w} height={p.h} loading="lazy" decoding="async" />
+              <img src={`/img/home/${p.f}.webp?v=lg1`} alt={r > 0 ? '' : p.alt} width={p.w} height={p.h} loading="lazy" decoding="async" />
               <span class="cm__tag">{p.tag}</span>
             </div>
           </div>
@@ -46,7 +46,7 @@ const REPS = 4; // 2 metades iguais, cada uma mais larga que 2560px (o loop não
         {Array.from({ length: REPS }).map((_, r) => chats.map((c) => (
           <div class="cm__item" aria-hidden={r > 0 ? 'true' : undefined}>
             <div class="cm__card cm__chat" style={`--r:${c.w}/${c.h}`}>
-              <img src={`/img/home/${c.f}.webp`} alt={r > 0 ? '' : c.alt} width={c.w} height={c.h} loading="lazy" decoding="async" />
+              <img src={`/img/home/${c.f}.webp?v=lg1`} alt={r > 0 ? '' : c.alt} width={c.w} height={c.h} loading="lazy" decoding="async" />
             </div>
           </div>
         )))}
