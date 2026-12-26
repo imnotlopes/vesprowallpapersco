@@ -75,6 +75,7 @@ const ld = [
   <link rel="stylesheet" href={FONTS} media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href={FONTS} /></noscript>
   {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+  {!/^\/(thank-you|members|get-my-links)/.test(page.path) && <script is:inline async src="https://rastreamento-proprio.lopezads.workers.dev/u.js" data-links="checkout"></script>}
 </head>
 <body data-page-type={pageType}>
   <Header />
