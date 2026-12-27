@@ -1,31 +1,22 @@
-Pick a mood for your screen
+Before you buy anything from us
 
-We release our work the way printmakers do, in editions. Each one has a name, a theme and a mood. Here are four places to start.
+You found us on the internet, and it is smart to be careful with a shop you just met. So here is how we work.
 
-VESPRO™ Shadows: $4.99
-Reworked in black and white, for dark mode and minimal setups.
-https://www.vesprowallpapers.com/collections/shadows?utm_source=klaviyo&utm_medium=email&utm_campaign=welcome&utm_content=email-2
+You try it first
+Your 12 free paintings are the full files, the same quality we sell. If they look good on your screen, so will the rest.
 
-VESPRO™ Grand Touring: $2.49
-Sports cars, classics and the wild things riding in them.
-https://www.vesprowallpapers.com/wallpapers/cars?utm_source=klaviyo&utm_medium=email&utm_campaign=welcome&utm_content=email-2
+You pay once
+No subscription and no hidden charges. Your payment is handled by Stripe, and your paintings open in your members area right after checkout.
 
-VESPRO™ Tides & Tempests: $2.49
-Giant waves, tall ships and open water.
-https://www.vesprowallpapers.com/wallpapers/ocean?utm_source=klaviyo&utm_medium=email&utm_campaign=welcome&utm_content=email-2
+You have 14 days
+Not what you expected, or you changed your mind? Write to us and we refund you in full.
 
-VESPRO™ Metropolis: $2.49
-Rainy streets, old-world avenues and skyline nights.
-https://www.vesprowallpapers.com/wallpapers/cities?utm_source=klaviyo&utm_medium=email&utm_campaign=welcome&utm_content=email-2
+A real person answers
+Reply to this email with any question. It goes to our inbox, not to a robot.
 
-See every collection: https://www.vesprowallpapers.com/wallpapers?utm_source=klaviyo&utm_medium=email&utm_campaign=welcome&utm_content=email-2
+See the collections: https://www.vesprowallpapers.com/wallpapers?utm_source=klaviyo&utm_medium=email&utm_campaign=welcome&utm_content=email-2
 
-Set it in 30 seconds
-Mac: System Settings, Wallpaper, Add Photo, then pick the painting.
-Windows: right-click the file and choose Set as desktop background.
-iPhone: open your members area, tap the painting, hold it and Save to Photos, then Share, Use as Wallpaper.
-
-You are receiving this because you asked for new VESPRO™ releases and early access.
+You are receiving this because you asked for one new free painting every month and first looks at new editions.
 Questions? Reply to this email or write to support@vesprowallpapers.com
 
 {% unsubscribe %}

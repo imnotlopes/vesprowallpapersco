@@ -1,11 +1,11 @@
 ---
 // Área de membros do site (compras do Stripe): página própria, sem o menu e o rodapé da loja, no modelo da members.vesprowallpapers.com.
-// Entra só com o e-mail da compra (ou pelo link do pedido, ?order=cs_…). A tela é montada em public/js/members.js com os dados de /api/library.
+// Entra só com o e-mail da compra ou do pack grátis (ou pelo link do pedido, ?order=cs_…). A tela é montada em public/js/members.js com os dados de /api/library.
 import '../styles/members.css';
 import { SITE } from '../config';
 import { PRODUCTS } from '../../api/_lib/products.js';
 import { COVERS } from '../data/covers';
-import { WALLPAPERS, byCollection, countLabel, preview } from '../data/wallpapers';
+import { WALLPAPERS, EDITIONS_LABEL, byCollection, countLabel, preview } from '../data/wallpapers';
 
 // Títulos das artes: num = artes numeradas ("015-…"); file = artes com nome de arquivo próprio
 const titles = {
@@ -20,7 +20,10 @@ const cols = Object.keys(COVERS).map((key) => {
     cover: preview(cover, 800), title: cover.title, arts: items.slice(0, 9).map((w) => preview(w, 400)) };
 });
 const mosaic = ['superyacht-sunset', 'havana-classic-cars', 'snow-angel'].map((s) => `/img/home/screens/${s}-desk.webp`);   // as que já estão no site sem marca d'água
-const data = { titles, cols, mosaic, full: PRODUCTS.complete.price, email: SITE.email, instagram: SITE.instagram, store: SITE.url };
+// fotos de clientes de verdade, as mesmas do mural da página inicial
+const customers = [['cliente-setup-3-monitores', 'Customer photo: three-monitor setup with VESPRO wallpapers'],
+  ['cliente-setup-gato', 'Customer photo: gaming setup with a VESPRO wallpaper on two monitors']].map(([f, alt]) => ({ src: `/img/home/${f}.webp`, alt }));
+const data = { titles, cols, mosaic, customers, total: EDITIONS_LABEL, full: PRODUCTS.complete.price, email: SITE.email, instagram: SITE.instagram, store: SITE.url };
 const FONTS = 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700;800&display=swap';
 ---
 <!doctype html>

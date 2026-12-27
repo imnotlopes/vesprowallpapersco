@@ -1,6 +1,6 @@
 // POST /api/free-pack {email, marketing, device, source, website(honeypot)}
-// Registra "Requested Free Pack" no Klaviyo com o link (o fluxo manda o e-mail). Só entra na lista
-// de novidades quem marcou a caixa ("marketing" true).
+// Registra "Requested Free Pack" no Klaviyo com o link (o fluxo manda o e-mail) e a página abre a área de membros na hora.
+// Só entra na lista de novidades quem marcou a caixa ("marketing" true).
 import { trackEvent, subscribe, validEmail, METRICS } from './_lib/klaviyo.js';
 import { itemsFor, SITE_URL } from './_lib/links.js';
 import { FREE_PACK } from './_lib/products.js';
@@ -30,7 +30,7 @@ export default async function handler(req, res) {
     });
     return res.status(200).json({ ok: true });
   } catch (e) {
-    console.error(e);
-    return res.status(502).json({ ok: false, error: 'We could not send the email. Please try again.' });
+    console.error('Pack grátis sem e-mail (Klaviyo)', e);
+    return res.status(200).json({ ok: true, mailed: false });   // a pessoa recebe as artes na área mesmo sem o e-mail
   }
 }

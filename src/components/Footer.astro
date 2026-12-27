@@ -20,7 +20,7 @@ const bg = { src: '/img/home/signup-lake-house-1200.webp', srcset: '/img/home/si
         <img class="signup__bg" src={bg.src} srcset={bg.srcset} sizes="(max-width: 640px) 100vw, 1120px" alt="" width="1200" height="675" loading="lazy" decoding="async" />
         <div class="signup__txt">
           <h2 id="signup-title">Stay close to the <em class="serif">easel</em></h2>
-          <p>Join our list and get 12 free 4K wallpapers right away, plus first looks at every new VESPRO™ edition.</p>
+          <p>Join our list and open 12 free 4K wallpapers right away, plus one new free painting every month and first looks at every VESPRO™ edition.</p>
           <form class="signup__form" data-signup novalidate>
             <label class="signup__sr" for="signup-email">Email</label>
             <input id="signup-email" name="email" type="email" placeholder="Enter your email" autocomplete="email" maxlength="254" required />
@@ -79,6 +79,7 @@ const bg = { src: '/img/home/signup-lake-house-1200.webp', srcset: '/img/home/si
   {note && <p class="wrap ftr__legal">{note}</p>}
 </footer>
 
+{showSignup && <script is:inline src="/js/free-area.js" defer></script>}
 <script is:inline>
   // Colunas do rodapé: recolhidas no celular (linhas com +), sempre abertas a partir de 641px.
   // Sem JavaScript ficam todas abertas, que é o HTML padrão.
@@ -107,7 +108,7 @@ const bg = { src: '/img/home/signup-lake-house-1200.webp', srcset: '/img/home/si
         .then(function (r) { return r.json().then(function (d) { return { ok: r.ok && d.ok, d: d }; }); })
         .then(function (r) {
           if (r.ok) {
-            msg.className = 'signup__msg is-ok'; msg.textContent = "You're in! Check your inbox (and spam) for your 12 free wallpapers."; f.email.value = '';
+            msg.className = 'signup__msg is-ok'; msg.textContent = "You're in! Opening your 12 free wallpapers…"; openFreeArea(email, true);
             if (window.fbq) fbq('track', 'Lead', { content_name: 'Footer signup' });
             if (window.vtrack) window.vtrack('FreePackSubmit', { content_name: 'footer' });
           } else { msg.className = 'signup__msg is-err'; msg.textContent = (r.d && r.d.error) || 'Something went wrong. Please try again.'; }

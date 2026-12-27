@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import { Readable } from 'node:stream';
 process.env.STRIPE_SECRET_KEY = 'sk_test_x'; process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test';
 process.env.KLAVIYO_PRIVATE_KEY = 'pk_test'; process.env.KLAVIYO_LIST_ID = 'LIST1';
-process.env.DELIVERY_LINKS = JSON.stringify({ free: 'https://drive/free', complete: 'https://drive/folders/completeFolder0000000000',
+process.env.DELIVERY_LINKS = JSON.stringify({ free: 'https://drive/folders/freeFolder00000000000000', complete: 'https://drive/folders/completeFolder0000000000',
   ocean: 'https://drive/folders/oceanFolder00000000000000', cities: 'https://drive/folders/brokenFolder000000000000' });
 
 const calls = [];
@@ -24,7 +24,8 @@ globalThis.fetch = async (url, opt = {}) => {
     const f = (fid, name) => e(fid, name, `https://drive.google.com/file/d/${fid}/view`);
     const html = id.startsWith('oceanFolder') ? f('FILE1', 'C\u00f3pia de 030-tubarao.png') + f('FILE2', '038-veleiro-mar-aberto.png') + f('FILE9', 'leia-me.txt')
       : id.startsWith('completeFolder') ? e('phoneFolder0000000000000', 'Phone', 'https://drive.google.com/drive/folders/phoneFolder0000000000000') + f('FILE3', '038-veleiro-mar-aberto.png')
-      : id.startsWith('phoneFolder') ? f('FILE4', 'a.png') + f('FILE5', 'b.jpg') : null;
+      : id.startsWith('freeFolder') ? f('FREE1', '038-veleiro-mar-aberto.png')
+      : id.startsWith('phoneFolder') ? f('FILE4', 'a.png') + f('FILE5', '038-veleiro.jpg') : null;
     return html ? { ok: true, status: 200, text: async () => html } : { ok: false, status: 404, text: async () => '' };
   }
   if (u.endsWith('/checkout/sessions')) return json({ url: 'https://checkout.stripe.com/c/pay/cs_test_123', id: 'cs_test_123' });
@@ -32,6 +33,8 @@ globalThis.fetch = async (url, opt = {}) => {
   if (u.includes('/checkout/sessions/cs_test_789')) return json({ id: 'cs_test_789', payment_status: 'paid', amount_total: 799, currency: 'usd', customer_details: { email: 'buyer@example.com' }, metadata: { products: 'signature' } });
   if (u.includes('/checkout/sessions/cs_test_full')) return json({ id: 'cs_test_full', payment_status: 'paid', amount_total: 1999, currency: 'usd', metadata: { products: 'complete' } });
   if (u.includes('/checkout/sessions/cs_test_456')) return json({ id: 'cs_test_456', payment_status: 'unpaid', amount_total: 598, currency: 'usd', metadata: { products: 'ocean,cities' } });
+  if (u.includes('a.klaviyo.com') && globalThis.klaviyoOff) return json({ errors: [{ detail: 'fora do ar' }] }, 500);
+  if (u.includes('a.klaviyo.com/api/profiles?')) return json({ data: decodeURIComponent(u).includes('"gift@') ? [{ attributes: { properties: { FreePack: true } } }] : [] });
   if (u.includes('a.klaviyo.com')) return { ok: true, status: 202, json: async () => null, text: async () => '' };
   return json({ error: { message: 'unmocked ' + u } }, 500);
 };
@@ -188,6 +191,28 @@ res = await area({ email: 'nobody@example.com' }, '9.9.9.3'); ok(res.code === 40
 process.env.MEMBERS_ACCESS = '{quebrado'; res = await area({ email: 'buyer@example.com' }, '9.9.9.3'); ok(res.code === 200 && res.body.products.join() === 'ocean,cities', 'área: variável com erro não derruba a área');
 delete process.env.MEMBERS_ACCESS;
 res = await area({ free: true }); ok(res.code === 200 && res.body.products.join() === 'free' && res.body.groups.every((g) => g.key === 'free'), 'área: link do pack grátis abre só o pack grátis');
+res = await area({ email: 'Gift@nobody@'.slice(0, 5) + 'nobody@x.com' }, '9.9.9.4'); ok(res.code === 400, 'área: e-mail com duas arrobas é recusado');
+res = await area({ email: 'nobody@example.com', free: true }, '9.9.9.4'); ok(res.code === 200 && res.body.products.join() === 'free' && res.body.groups.every((g) => g.key === 'free'), 'área: quem acabou de pedir o pack grátis entra com o e-mail');
+res = await area({ email: 'buyer@example.com', free: true }, '9.9.9.4'); ok(res.body.products.join() === 'ocean,cities', 'área: quem pediu o grátis e depois comprou vê as compras');
+res = await area({ email: 'x', free: true }, '9.9.9.4'); ok(res.code === 400, 'área: pack grátis com e-mail inválido é recusado');
+res = await area({ email: 'a"b@example.com' }, '9.9.9.4'); ok(res.code !== 502, 'área: aspas no e-mail não quebram a consulta');
 res = await area({ email: 'x' }); ok(res.code === 400, 'área: e-mail inválido é recusado');
 for (let i = 0; i < 21; i++) res = await area({ email: 'x@example.com' }, '9.9.9.2');
 ok(res.code === 429, 'área: limita tentativas por IP');
+
+// pack grátis como porta de entrada: volta pelo e-mail em outro aparelho, funciona com o Klaviyo fora do ar e entra na lista pela área
+const gift = globalThis.fetch;
+globalThis.fetch = async (u, o) => (String(u).includes('/checkout/sessions?') && decodeURIComponent(String(u)).toLowerCase().includes('gift@') ? { ok: true, status: 200, json: async () => ({ data: [] }), text: async () => '' } : gift(u, o));
+res = await area({ email: 'Gift@example.com' }, '9.9.9.5'); ok(res.code === 200 && res.body.products.join() === 'free', 'área: em outro aparelho, o Klaviyo confirma o pack grátis pelo e-mail');
+globalThis.klaviyoOff = true;
+res = await area({ email: 'nobody@example.com' }, '9.9.9.5'); ok(res.code === 404, 'área: Klaviyo fora do ar não derruba a entrada');
+res = mkRes(); await fp({ method: 'POST', headers: { 'x-forwarded-for': '8.8.8.1' }, body: { email: 'novo@example.com', marketing: true } }, res);
+ok(res.code === 200 && res.body.ok && res.body.mailed === false, 'pack grátis: Klaviyo fora do ar ainda abre a área');
+globalThis.klaviyoOff = false;
+const join = (await import('../api/join.js')).default, enterList = async (email, ip) => { const r = mkRes(); await join({ method: 'POST', headers: { 'x-forwarded-for': ip }, body: { email } }, r); return r; };
+calls.length = 0; res = await enterList('Fan2@Example.com', '8.8.8.2');
+ok(res.body.ok && kSubs().length === 1 && kSubs()[0].attributes.profiles.data[0].attributes.email === 'fan2@example.com' && !kEvents().length, 'lista: o botão da área inscreve uma vez, sem reenviar o pack');
+res = await enterList('x', '8.8.8.2'); ok(res.code === 400, 'lista: e-mail inválido é recusado');
+for (let i = 0; i < 6; i++) res = await enterList(`l${i}@example.com`, '8.8.8.3'); ok(res.code === 429, 'lista: limita inscrições por IP');
+res = await area({ free: true }, '9.9.9.6');
+ok(res.body.groups[0].sections.map((s) => `${s.label}:${s.files.map((f) => f.id)}`).join() === 'Desktop:FREE1,Phone:FILE5' && !JSON.stringify(res.body).includes('FILE4'), 'área: pack grátis traz a versão de celular das mesmas artes, e só delas');

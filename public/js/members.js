@@ -1,6 +1,7 @@
 /* Área de membros do site: entrada só com e-mail, capas liberadas e bloqueadas, ofertas e download direto de cada arte.
  * Mesmo modelo da members.vesprowallpapers.com. As compras e os arquivos vêm de /api/library (Stripe + pastas de entrega).
- * Entra pelo e-mail, pelo link do pedido (?order=cs_…&c=colecao; &new=1 = acabou de pagar), pelo do pack grátis (?free=1) ou pelo que ficou salvo neste aparelho. */
+ * Entra pelo e-mail, pelo link do pedido (?order=cs_…&c=colecao; &new=1 = acabou de pagar), pelo do pack grátis (?free=1; &new=1 = acabou de pedir)
+ * ou pelo que ficou salvo neste aparelho: {email}, {order} ou {email, free: true} (pediu o pack grátis; news = já pediu as novidades). */
 (function () {
   'use strict';
   var D = JSON.parse(document.getElementById('dados').textContent), app = document.getElementById('app');
@@ -22,6 +23,7 @@
   function group(key) { return st.data.groups.filter(function (g) { return g.key === key; })[0]; }
   function all() { return st.data.products.indexOf('complete') >= 0; }
   function own(key) { return all() || st.data.products.indexOf(key) >= 0; }
+  function onlyFree() { return st.data.products.join() === 'free'; }
   function wide() { return !!(window.matchMedia && window.matchMedia('(min-width:1024px)').matches); }
 
   /* ---------- arquivos do Drive ---------- */
@@ -75,6 +77,7 @@
     Ultrawide: svg('<rect x="1" y="6" width="22" height="10" rx="2"/><path d="M8 20h8"/>'),
     grid: svg('<rect x="3" y="3" width="7" height="7" rx="1.500"/><rect x="14" y="3" width="7" height="7" rx="1.500"/><rect x="3" y="14" width="7" height="7" rx="1.500"/><rect x="14" y="14" width="7" height="7" rx="1.500"/>'),
     bag: svg('<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'),
+    back: svg('<path d="M3 12a9 9 0 1 0 3-6.700L3 8"/><path d="M3 3v5h5"/>'),
     help: svg('<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.6.3-1 .8-1 1.500v.4M12 17h.01"/>'),
     next: svg('<path d="m9 6 6 6-6 6"/>')
   };
@@ -85,7 +88,7 @@
     { t: 'Windows', p: 'Press Download, right click the file and choose Set as desktop background.' },
     { t: 'Mac', p: 'Press Download, right click the file and choose Set Desktop Picture.' }
   ];
-  function buy(q) { return '/api/checkout?' + q + '&src=members&back=members'; }
+  function buy(q) { return '/api/checkout?' + q + '&src=' + (onlyFree() ? 'members-free' : 'members') + '&back=members'; }
 
   function card(key) {
     var c = col(key), mine = key === 'complete' || key === 'free' || own(key), g = mine && group(key);
@@ -94,7 +97,7 @@
       var n = files(g), img = n ? pic(cover(g), 900, '') : '<img src="' + esc(c.cover) + '" alt="" loading="lazy">';
       return '<a class="col" href="#/c/' + key + '"><div class="img">' + img + '<span class="tag ' + (key === 'free' ? 'presente">Gift' : 'ok">✓ Yours') + '</span></div>' +
         '<div class="corpo"><h3>VESPRO™ ' + esc(label(key)) + '</h3><p>' + esc(about(key)) + '</p>' +
-        (n ? '<span class="meta">' + n + (g.sections.length > 1 ? ' files, for every screen' : ' wallpapers') + '</span>' : '') +
+        (n ? '<span class="meta">' + (key === 'free' && g.sections.length > 1 ? g.sections[0].files.length + ' wallpapers, for laptop and phone' : n + (g.sections.length > 1 ? ' files, for every screen' : ' wallpapers')) + '</span>' : '') +
         '<div class="acao"><span class="btn-sec">Open →</span></div></div><span class="chev">' + I.next + '</span></a>';
     }
     return '<div class="col trancada"><a class="img" href="#/c/' + key + '" aria-label="VESPRO™ ' + esc(c.name) + ', locked"><img src="' + esc(c.cover) + '" alt="" loading="lazy" decoding="async">' +
@@ -111,7 +114,7 @@
   function editions() {
     if (all()) return '<div class="vip"><span class="estrela" aria-hidden="true">✦</span><div><b>You own everything</b><span>Every new VESPRO™ edition lands here on its own, at no extra cost.</span></div></div>';
     var up = st.data.upgrade, price = up ? up.price : D.full, missing = D.cols.reduce(function (a, c) { return a + (own(c.key) ? 0 : c.price); }, 0);
-    return offer({ tag: 'Your next step', t: 'Own everything, ' + serif('forever'), d: 'Every collection, the exclusive paintings and every new edition, free, for life.',
+    return offer({ tag: onlyFree() ? 'Or take it all' : 'Your next step', t: 'Own everything, ' + serif('forever'), d: 'Every collection, the exclusive paintings and every new edition, free, for life.',
       img: '<div class="mosaico">' + D.mosaic.map(function (s) { return '<img src="' + esc(s) + '" alt="" loading="lazy">'; }).join('') + '</div>',
       extra: (up ? '<p class="credito">Your <b>' + money(up.paid) + '</b> order becomes a discount: only <b>' + money(price) + '</b> left.</p>' : '') +
         (missing > price ? '<p class="ancora">Bought separately, the collections you are missing would cost <b>' + money(missing) + '</b>.</p>' : ''),
@@ -120,6 +123,40 @@
   function how() {
     return '<h2 class="sec">How to set your wallpaper</h2><div class="como">' + HOW.map(function (x, i) {
       return '<details' + (i === DEVICE ? ' open' : '') + '><summary>' + x.t + '</summary><span>' + x.p + '</span></details>'; }).join('') + '</div>';
+  }
+  function screen(g) {   // tela aberta: a que a pessoa escolheu ou a do aparelho dela
+    var labels = g.sections.map(function (s) { return s.label; }), pick = st.screen[g.key];
+    return labels.indexOf(pick) >= 0 ? pick : PHONE && labels.indexOf('Phone') >= 0 ? 'Phone' : labels[0];
+  }
+  function screens(g, now) {
+    return g.sections.length < 2 ? '' : '<div class="telas" role="group" aria-label="Screen" data-de="' + g.key + '">' + g.sections.map(function (s) {
+      return '<button class="tela" type="button" data-screen="' + esc(s.label) + '" aria-pressed="' + (s.label === now) + '"><span class="ic">' + (I[s.label] || I.Desktop) + '</span><span><b>' + esc(SCREENS[s.label] || s.label) + '</b><small>' + s.files.length + ' files</small></span></button>'; }).join('') + '</div>';
+  }
+  function arts(g, now, gift) {   // artes de uma tela, com download e ampliação
+    var sec = g.sections.filter(function (s) { return s.label === now; })[0], t = names(g);
+    st.open = { files: sec.files, names: t, tall: now === 'Phone' || now === 'iPad' };
+    return '<ul class="artes' + (gift ? ' brinde' : '') + '" data-tela="' + esc(now) + '">' + sec.files.map(function (f, i) {
+      return '<li class="arte"><button class="foto" type="button" data-zoom="' + i + '" aria-label="Open ' + esc(t[f.id]) + '">' + pic(f.id, 500, t[f.id]) + '</button><div class="pe"><b>' + esc(t[f.id]) + '</b>' +
+        '<a class="btn" href="' + download(f.id) + '" rel="noopener" aria-label="Download ' + esc(t[f.id]) + '">' + I.down + ' Download</a></div></li>'; }).join('') + '</ul>';
+  }
+  // Uma arte grátis por mês: só para quem entrou com e-mail e ainda não pediu as novidades neste aparelho
+  function join() {
+    var s = saved() || {};
+    if (!st.email || (s.news && !st.joined)) return '';
+    return '<section class="convite"><div><h2>One new free painting, ' + serif('every month') + '</h2><p>A new wallpaper in full resolution, on us, plus first looks at new editions. One click to join, unsubscribe anytime.</p></div>' +
+      '<div class="c-acao">' + (st.joined ? '<p class="feito" role="status">You are in. We will write to you when the next one lands.</p>'
+        : '<button class="btn" type="button" data-join' + (st.joining ? ' disabled' : '') + '>' + (st.joining ? 'One moment...' : 'Send me the next one') + '</button><p class="erro" role="alert">' + esc(st.joinError || '') + '</p>') + '</div></section>';
+  }
+  function trust() {
+    var facts = [
+      ['down', 'You tried it first', 'The 12 paintings above are the full files, the same quality we sell. No surprises after you pay.'],
+      ['lock', 'Pay once', 'No subscription and no hidden charges. Your payment is handled by Stripe.'],
+      ['back', '14 day guarantee', 'Not what you expected? Write to us and we refund you in full.'],
+      ['help', 'Real people answer', 'Email <a href="mailto:' + esc(D.email) + '">' + esc(D.email) + '</a> or message us on <a href="' + esc(D.instagram.url) + '" target="_blank" rel="noopener">Instagram</a>.']];
+    return '<h2 class="sec">Why you can ' + serif('trust us') + '</h2><div class="fatos">' + facts.map(function (f) {
+      return '<div class="fato"><span class="ic">' + I[f[0]] + '</span><div><b>' + f[1] + '</b><p>' + f[2] + '</p></div></div>'; }).join('') + '</div>' +
+      '<div class="clientes">' + D.customers.map(function (c) { return '<img src="' + esc(c.src) + '" alt="' + esc(c.alt) + '" loading="lazy" decoding="async">'; }).join('') + '</div>' +
+      '<p class="legenda">Photos sent by VESPRO™ customers.</p>';
   }
   function panel(main, side) { return wide() ? '<div class="painel"><div class="principal">' + main + '</div><aside class="lateral">' + side + '</aside></div>' : main + side; }
 
@@ -137,14 +174,30 @@
   /* ---------- telas ---------- */
   function login() {
     return '<div class="login"><div class="login-box"><img class="logo" src="/img/brand/vespro-wordmark.webp" alt="VESPRO" width="520" height="170"><span class="eyebrow">Members area</span>' +
-      '<h1 tabindex="-1">Your collections, ' + serif('all in one place') + '</h1><p class="sub">Sign in with the email you used to buy. No password, no code.</p>' +
-      '<form class="form" novalidate><label for="email">Your purchase email</label>' +
+      '<h1 tabindex="-1">Your collections, ' + serif('all in one place') + '</h1><p class="sub">Sign in with the email you used to buy or to get the free pack. No password, no code.</p>' +
+      '<form class="form" novalidate><label for="email">Your email</label>' +
       '<input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="254" required placeholder="you@email.com" value="' + esc(st.email) + '">' +
       '<button class="btn" type="submit"' + (st.busy ? ' disabled' : '') + '>' + (st.busy ? 'Signing in...' : 'Sign in') + '</button><p class="erro" role="alert">' + esc(st.error) + '</p></form>' +
+      '<p class="novo-aqui">New here? <a href="' + STORE + '/free-4k-wallpapers">Get 12 wallpapers free</a></p>' +
       '<p class="rodape">Need help? <a href="mailto:' + esc(D.email) + '">' + esc(D.email) + '</a></p></div></div>';
   }
 
+  // Quem só tem o pack grátis: as 12 artes já abertas para baixar, a prova de confiança e o primeiro passo da compra
+  function homeFree() {
+    var g = group('free'), n = g && g.sections.length ? g.sections[0].files.length : 0, now = n && screen(g), order = ['signature', 'shadows', 'cars', 'ocean', 'cities', 'sporting', 'winter', 'animals', 'still-life'];
+    var from = Math.min.apply(null, D.cols.map(function (c) { return c.price; }));
+    var hello = (st.fresh ? '<div class="vip novo" role="status"><span class="estrela" aria-hidden="true">✓</span><div><b>Your free wallpapers are open</b><span>This is your members area. ' +
+      (st.email ? 'Come back anytime and sign in with your email, no password needed.' : 'Your files are below, ready to download.') + '</span></div></div>' : '') +
+      '<section class="ola"><h1 tabindex="-1">Welcome ' + serif(st.fresh ? 'in' : 'back') + '</h1><p class="email">' + esc(st.email || 'Your free pack is open below.') + '</p>' +
+      (n ? '<div class="progresso"><p>' + n + ' of our ' + esc(D.total) + ' paintings are yours</p><div class="barra"><i style="width:' + Math.round(n / parseInt(D.total, 10) * 100) + '%"></i></div></div>' : '') + '</section>';
+    var gift = '<div class="linha-sec"><h2 class="sec">Your ' + (n || '') + ' free ' + serif('paintings') + '</h2>' + (g && n ? '<a href="' + esc(g.folder) + '" target="_blank" rel="noopener">Get the full folder</a>' : '') + '</div>' +
+      (n ? screens(g, now) + arts(g, now, true) : '<p class="vazio">The previews did not load, but your files are ready.' + (g ? ' <a href="' + esc(g.folder) + '" target="_blank" rel="noopener">Open the download folder</a>' : ' Write to us and we will send them right away.') + '</p>');
+    var first = '<h2 class="sec">Pick your first ' + serif('collection') + '</h2><p class="sec-sub">One time payment, from ' + money(from) + '. It opens here right after checkout.</p><div class="grade">' + order.filter(col).map(card).join('') + '</div>';
+    return frame(hello + (wide() ? panel(gift + join() + trust() + first, how() + editions()) : gift + how() + join() + trust() + first + editions()));
+  }
+
   function home() {
+    if (onlyFree()) return homeFree();
     var keys = D.cols.map(function (c) { return c.key; }), locked = keys.filter(function (k) { return !own(k); }), t = keys.length, n = t - locked.length;
     var mine = (all() ? ['complete'] : []).concat(keys.filter(own), ['free']).map(card).filter(Boolean);
     var hello = '<section class="ola"><h1 tabindex="-1">Welcome ' + serif(st.fresh ? 'in' : 'back') + '</h1><p class="email">' + esc(st.email || 'Your order is open below.') + '</p>' +
@@ -173,15 +226,8 @@
         (g.empty ? 'We are updating the files of this collection. Write to us and we will send them to you right away.' : 'The previews did not load, but your files are ready in the download folder.') + '</p>' +
         '<p style="max-width:340px;margin:14px auto 0"><a class="btn" ' + (g.empty ? 'href="mailto:' + esc(D.email) + '?subject=' + encodeURIComponent('My files: ' + g.name) + '">Write to us' : 'href="' + esc(g.folder) + '" target="_blank" rel="noopener">Open the folder') + '</a></p>');
     }
-    var labels = g.sections.map(function (s) { return s.label; }), best = PHONE && labels.indexOf('Phone') >= 0 ? 'Phone' : labels[0];
-    var now = labels.indexOf(st.screen[key]) >= 0 ? st.screen[key] : best, sec = g.sections[labels.indexOf(now)], t = names(g);
-    var tabs = labels.length > 1 ? '<div class="telas" role="group" aria-label="Screen">' + g.sections.map(function (s) {
-      return '<button class="tela" type="button" data-screen="' + esc(s.label) + '" aria-pressed="' + (s.label === now) + '"><span class="ic">' + (I[s.label] || I.Desktop) + '</span><span><b>' + esc(SCREENS[s.label] || s.label) + '</b><small>' + s.files.length + ' files</small></span></button>'; }).join('') + '</div>' : '';
-    var list = '<div class="linha-sec"><h2 class="sec">Download your ' + serif('collection') + '</h2><a href="' + esc(g.folder) + '" target="_blank" rel="noopener">Get the full folder</a></div>' + tabs +
-      '<ul class="artes" data-tela="' + esc(now) + '">' + sec.files.map(function (f, i) {
-        return '<li class="arte"><button class="foto" type="button" data-zoom="' + i + '" aria-label="Open ' + esc(t[f.id]) + '">' + pic(f.id, 500, t[f.id]) + '</button><div class="pe"><b>' + esc(t[f.id]) + '</b>' +
-          '<a class="btn" href="' + download(f.id) + '" rel="noopener" aria-label="Download ' + esc(t[f.id]) + '">' + I.down + ' Download</a></div></li>'; }).join('') + '</ul>';
-    st.open = { files: sec.files, names: t, tall: now === 'Phone' || now === 'iPad' };
+    var now = screen(g), tabs = screens(g, now);
+    var list = '<div class="linha-sec"><h2 class="sec">Download your ' + serif('collection') + '</h2><a href="' + esc(g.folder) + '" target="_blank" rel="noopener">Get the full folder</a></div>' + tabs + arts(g, now);
     return frame(hero(key, pic(cover(g), 1600, ''), key === 'free' ? 'Gift' : '✓ Yours') + (wide() ? panel(list, how() + editions()) : list + how() + (all() ? '' : editions())));
   }
 
@@ -212,11 +258,21 @@
     return fetch('/api/library', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(who) })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (d.ok) { st.data = d; st.email = who.email || ''; if (!who.free) save(who); }
+        if (d.ok) { st.data = d; st.email = who.email || ''; save(who); }
         else { if (d.code === 'not_found') save(null); st.error = quiet && !who.order ? '' : d.error; }
       })
       .catch(function () { st.error = 'Something went wrong. Please try again.'; })
       .then(function () { st.busy = false; draw(); });
+  }
+
+  function joinList() {
+    st.joining = true; st.joinError = ''; paint();
+    fetch('/api/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: st.email }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d.ok) { var s = saved() || {}; s.news = st.joined = true; save(s); } else st.joinError = d.error; })
+      .catch(function () { st.joinError = 'Something went wrong. Please try again.'; })
+      .then(function () { st.joining = false; paint(); });
+    function paint() { var el = app.querySelector('.convite'); if (el) el.outerHTML = join(); }   // só o cartão: as artes não recarregam
   }
 
   app.addEventListener('submit', function (e) {
@@ -226,9 +282,10 @@
     enter({ email: st.email });
   });
   document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-do],[data-screen],[data-zoom],[data-z]'); if (!b) { if (zoomEl && e.target.classList.contains('z-meio')) unzoom(); return; }
-    if (b.hasAttribute('data-do')) { save(null); st.data = null; st.fresh = false; st.email = ''; st.error = ''; history.replaceState(null, '', location.pathname); draw(); document.getElementById('email').focus(); }
-    else if (b.hasAttribute('data-screen')) { st.screen[route()] = b.getAttribute('data-screen'); draw(true); var on = app.querySelector('.tela[aria-pressed="true"]'); if (on) on.focus({ preventScroll: true }); }
+    var b = e.target.closest('[data-do],[data-join],[data-screen],[data-zoom],[data-z]'); if (!b) { if (zoomEl && e.target.classList.contains('z-meio')) unzoom(); return; }
+    if (b.hasAttribute('data-do')) { save(null); st.data = null; st.fresh = st.joined = false; st.email = ''; st.error = ''; history.replaceState(null, '', location.pathname); draw(); document.getElementById('email').focus(); }
+    else if (b.hasAttribute('data-join')) joinList();
+    else if (b.hasAttribute('data-screen')) { st.screen[b.parentNode.getAttribute('data-de')] = b.getAttribute('data-screen'); draw(true); var on = app.querySelector('.tela[aria-pressed="true"]'); if (on) on.focus({ preventScroll: true }); }
     else if (b.hasAttribute('data-zoom')) zoom(+b.getAttribute('data-zoom'));
     else if (b.getAttribute('data-z') === 'x') unzoom();
     else zoom(+zoomEl.getAttribute('data-i') + (+b.getAttribute('data-z')));
@@ -245,10 +302,13 @@
 
   /* ---------- começo ---------- */
   var order = qs.get('order'), c = qs.get('c'), old = saved();
-  st.fresh = !!(order && qs.get('new'));
-  if (order || qs.get('free')) {
+  var free = !order && qs.get('free'), known = old && (old.email || old.order);
+  st.fresh = !!((order || free) && qs.get('new'));
+  if (order || free) {
+    // o link do pack grátis abre quem já entrou neste aparelho (comprador vai direto para o presente)
+    if (free) { st.fresh = st.fresh && !(known && !old.free); c = known && !old.free ? 'free' : ''; }
     history.replaceState(null, '', location.pathname + (c && /^[a-z-]+$/.test(c) ? '#/c/' + c : ''));
-    enter(order ? { order: order } : { free: true }, true);
-  } else if (old && (old.email || old.order)) enter(old, true);
+    enter(order ? { order: order } : known ? old : { free: true }, true);
+  } else if (old && (known || old.free)) enter(old, true);
   else draw();
 })();

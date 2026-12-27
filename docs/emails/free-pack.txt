@@ -1,8 +1,8 @@
-Your 12 free wallpapers are here
+Your 12 free wallpapers are open
 
-Thank you for joining us. Here are 12 impasto oil painting wallpapers in full resolution, ready for your desktop, laptop or phone.
+They are waiting in your members area, sized for your laptop and your phone, with a download button on every painting. Come back anytime and sign in with this email address, no password needed.
 
-Download my 12 wallpapers: {{ event.DownloadLink|safe }}
+Open my 12 wallpapers: {{ event.DownloadLink|safe }}
 
 Set it in 30 seconds
 Mac: System Settings, Wallpaper, Add Photo, then pick the painting.

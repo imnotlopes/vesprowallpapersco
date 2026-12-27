@@ -251,23 +251,23 @@ EMAILS = {
                  + 'Did not ask for this? You can ignore this email: download links only go to the address used at checkout.\n\n' + TEXT_FOOT),
     },
     'free-pack': {
-        'meta': 'Klaviyo: fluxo Free pack delivery (site) (gatilho Requested Free Pack, origem API). Assunto: Your 12 free VESPRO™ wallpapers',
-        'html': head('Your 12 free VESPRO™ wallpapers', 'Full resolution, ready for your screen.')
+        'meta': 'Klaviyo: fluxo Free pack delivery (site) (gatilho Requested Free Pack, origem API). Assunto: Your 12 free wallpapers are open',
+        'html': head('Your 12 free wallpapers are open', 'Come back anytime with your email. No password.')
         + topbar('VESPRO™ First Strokes', '12 free wallpapers') + LOGO
-        + hero('VESPRO™ First Strokes', 'Your 12 free wallpapers are here', 'Thank you for joining us. Here are 12 impasto oil painting wallpapers in full resolution, ready for your desktop, laptop or phone.')
+        + hero('VESPRO™ First Strokes', 'Your 12 free wallpapers are <em style="color:#d9b878;">open</em>', 'They are waiting in your members area, sized for your laptop and your phone, with a download button on every painting. Come back anytime and sign in with this email address, no password needed.')
         + note('Full resolution · Desktop and phone versions')
         + f'''        <tr><td style="padding:20px 32px 0;">
           <a href="{{{{ event.DownloadLink }}}}"><img src="{{{{ event.ImageURL|default:'{SITE}/img/email/free.jpg' }}}}" width="536" alt="Four of the twelve free VESPRO paintings" style="display:block;width:100%;height:auto;border:0;border-radius:10px;" /></a>
         </td></tr>
-        <tr><td align="center" style="padding:22px 32px 0;">{button('{{ event.DownloadLink }}', 'Download my 12 wallpapers')}</td></tr>
+        <tr><td align="center" style="padding:22px 32px 0;">{button('{{ event.DownloadLink }}', 'Open my 12 wallpapers')}</td></tr>
 '''
         + divider() + setup()
         + recommendations('Want the rest?')
         + boxed('Quick question: which screen are you dressing up, Mac, Windows or iPhone? Just reply to this email. A real person reads every message.')
         + help_grid()
         + footer('Free for personal use. Thank you for being here.'),
-        'text': ('Your 12 free wallpapers are here\n\nThank you for joining us. Here are 12 impasto oil painting wallpapers in full resolution, '
-                 'ready for your desktop, laptop or phone.\n\nDownload my 12 wallpapers: {{ event.DownloadLink|safe }}\n\n'
+        'text': ('Your 12 free wallpapers are open\n\nThey are waiting in your members area, sized for your laptop and your phone, with a download button on every painting. '
+                 'Come back anytime and sign in with this email address, no password needed.\n\nOpen my 12 wallpapers: {{ event.DownloadLink|safe }}\n\n'
                  + TEXT_SETUP + TEXT_RECS
                  + 'Quick question: which screen are you dressing up, Mac, Windows or iPhone? Just reply to this email.\n\n' + TEXT_FOOT),
     },
@@ -330,7 +330,9 @@ TEXT_FOLLOW = ('Follow along\nInstagram @vesprowallpapers.co: https://www.instag
                'TikTok @vesprowallpapers: https://www.tiktok.com/@vesprowallpapers\n'
                'Facebook: https://www.facebook.com/profile.php?id=61595295119122\n\n')
 TEXT_END = 'Questions? Reply to this email or write to support@vesprowallpapers.com\n\n{% unsubscribe %}'
-LIST_NOTE = 'You are receiving this because you asked for new VESPRO™ releases and early access.'
+LIST_NOTE = 'You are receiving this because you asked for one new free painting every month and first looks at new editions.'
+FREE_AREA = f'{SITE}/members?free=1'
+BUYER_NOTE = 'You are receiving this because you bought from VESPRO™.'
 
 CARDS = [
     {'img': 'shadows', 'path': '/collections/shadows', 'name': 'VESPRO™ Shadows', 'note': 'Reworked in black and white, for dark mode and minimal setups.', 'price': '$4.99'},
@@ -341,49 +343,64 @@ CARDS = [
 
 EMAILS.update({
     'welcome-1': {
-        'meta': 'Klaviyo: fluxo Welcome (gatilho entrou na lista VESPRO™ Newsletter), e-mail 1, dia 2. Assunto: Why thick paint looks so good on a flat screen',
-        'html': head('Why thick paint looks so good on a flat screen', 'The old technique behind every VESPRO™ wallpaper.')
-        + topbar('Welcome', 'VESPRO™') + LOGO
-        + hero('Welcome to VESPRO™', 'Your screen deserves <em style="color:#d9b878;">a painting</em>',
-               'Thanks for joining us. Think about how many hours your eyes rest on a screen. We wanted it to feel closer to a painting on a wall, so we started painting wallpapers.')
-        + picture(utm('/collections/signature', 1), 'signature', 'Portofino Harbour, a VESPRO oil painting wallpaper')
-        + passage('Why impasto', 'Impasto is the old technique of laying paint on so thick that it keeps the shape of the brush. It has ridges, edges and small happy accidents. On a bright, flat screen, that texture gives your eye somewhere to rest.')
-        + passage('Made for your screen', 'Each painting is composed for a 16:9 screen first, so nothing important hides behind your icons, your dock or your menu bar.')
-        + cta(utm('/collections/signature', 1), 'See the Signature collection')
-        + boxed(f'<b style="color:#fff;">Share your setup.</b> Which painting is on your screen right now? Reply with a photo, or tag us. We read every message.<br /><br />{FOLLOW}')
+        'meta': 'Klaviyo: fluxo Welcome (gatilho entrou na lista VESPRO™ Newsletter), e-mail 1, dia 2. Assunto: Which one made it to your screen?',
+        'html': head('Which one made it to your screen?', 'Send us a photo. We read every one.')
+        + topbar('Your 12 paintings', 'VESPRO™') + LOGO
+        + hero('First Strokes', 'Which one made it to <em style="color:#d9b878;">your screen?</em>',
+               'Your 12 free paintings are in your members area. We are curious which one won.')
+        + picture(FREE_AREA, 'free', 'Four of the twelve free VESPRO paintings')
+        + passage('Show us', 'Take a photo of your screen and reply to this email. We read every one, and if you say yes, we share our favorites on Instagram.')
+        + cta(FREE_AREA, 'Open my wallpapers')
+        + divider() + setup()
+        + boxed(f'<b style="color:#fff;">Follow along.</b> {FOLLOW}')
         + footer(LIST_NOTE),
-        'text': ('Your screen deserves a painting\n\nThanks for joining us. Think about how many hours your eyes rest on a screen. '
-                 'We wanted it to feel closer to a painting on a wall, so we started painting wallpapers.\n\n'
-                 'Why impasto\nImpasto is the old technique of laying paint on so thick that it keeps the shape of the brush. It has ridges, edges and small happy accidents. '
-                 'On a bright, flat screen, that texture gives your eye somewhere to rest.\n\n'
-                 'Made for your screen\nEach painting is composed for a 16:9 screen first, so nothing important hides behind your icons, your dock or your menu bar.\n\n'
-                 f'See the Signature collection: {utm("/collections/signature", 1)}\n\n'
-                 'Share your setup. Which painting is on your screen right now? Reply with a photo, or tag us. We read every message.\n\n'
-                 + TEXT_FOLLOW + LIST_NOTE + '\n' + TEXT_END),
+        'text': ('Which one made it to your screen?\n\nYour 12 free paintings are in your members area. We are curious which one won.\n\n'
+                 'Take a photo of your screen and reply to this email. We read every one, and if you say yes, we share our favorites on Instagram.\n\n'
+                 f'Open my wallpapers: {FREE_AREA}\n\n' + TEXT_SETUP + TEXT_FOLLOW + LIST_NOTE + '\n' + TEXT_END),
     },
     'welcome-2': {
-        'meta': 'Klaviyo: fluxo Welcome, e-mail 2, dia 4. Assunto: Pick a mood for your screen',
+        'meta': 'Klaviyo: fluxo Welcome, e-mail 2, dia 4. Assunto: Before you buy anything from us',
+        'html': head('Before you buy anything from us', 'Four things worth knowing about VESPRO™.')
+        + topbar('How we work', 'VESPRO™') + LOGO
+        + hero('How we work', 'Before you buy <em style="color:#d9b878;">anything</em> from us',
+               'You found us on the internet, and it is smart to be careful with a shop you just met. So here is how we work.')
+        + passage('You try it first', 'Your 12 free paintings are the full files, the same quality we sell. If they look good on your screen, so will the rest.')
+        + passage('You pay once', 'No subscription and no hidden charges. Your payment is handled by Stripe, and your paintings open in your members area right after checkout.')
+        + passage('You have 14 days', 'Not what you expected, or you changed your mind? Write to us and we refund you in full.')
+        + passage('A real person answers', 'Reply to this email with any question. It goes to our inbox, not to a robot.')
+        + cta(utm('/wallpapers', 2), 'See the collections')
+        + help_grid()
+        + footer(LIST_NOTE),
+        'text': ('Before you buy anything from us\n\nYou found us on the internet, and it is smart to be careful with a shop you just met. So here is how we work.\n\n'
+                 'You try it first\nYour 12 free paintings are the full files, the same quality we sell. If they look good on your screen, so will the rest.\n\n'
+                 'You pay once\nNo subscription and no hidden charges. Your payment is handled by Stripe, and your paintings open in your members area right after checkout.\n\n'
+                 'You have 14 days\nNot what you expected, or you changed your mind? Write to us and we refund you in full.\n\n'
+                 'A real person answers\nReply to this email with any question. It goes to our inbox, not to a robot.\n\n'
+                 f'See the collections: {utm("/wallpapers", 2)}\n\n' + LIST_NOTE + '\n' + TEXT_END),
+    },
+    'welcome-3': {
+        'meta': 'Klaviyo: fluxo Welcome, e-mail 3, dia 7. Assunto: Pick a mood for your screen',
         'html': head('Pick a mood for your screen', 'Dark mode, sports cars, open sea or city nights.')
         + topbar('Pick a mood', 'VESPRO™') + LOGO
         + hero('Our collections', 'Pick a <em style="color:#d9b878;">mood</em> for your screen',
-               'We release our work the way printmakers do, in editions. Each one has a name, a theme and a mood. Here are four places to start.')
-        + collections(CARDS, 2)
-        + cta(utm('/wallpapers', 2), 'See every collection')
+               'We release our work the way printmakers do, in editions. Each one has a name, a theme and a mood. Here are four places to start. The one you pick opens in the members area you already know.')
+        + collections(CARDS, 3)
+        + cta(utm('/wallpapers', 3), 'See every collection')
         + divider() + setup()
         + help_grid()
         + footer(LIST_NOTE),
-        'text': ('Pick a mood for your screen\n\nWe release our work the way printmakers do, in editions. Each one has a name, a theme and a mood. Here are four places to start.\n\n'
-                 + ''.join(f"{c['name'].replace('&amp;', '&')}: {c['price']}\n{c['note']}\n{utm(c['path'], 2)}\n\n" for c in CARDS)
-                 + f'See every collection: {utm("/wallpapers", 2)}\n\n' + TEXT_SETUP
+        'text': ('Pick a mood for your screen\n\nWe release our work the way printmakers do, in editions. Each one has a name, a theme and a mood. Here are four places to start. The one you pick opens in the members area you already know.\n\n'
+                 + ''.join(f"{c['name'].replace('&amp;', '&')}: {c['price']}\n{c['note']}\n{utm(c['path'], 3)}\n\n" for c in CARDS)
+                 + f'See every collection: {utm("/wallpapers", 3)}\n\n' + TEXT_SETUP
                  + LIST_NOTE + '\n' + TEXT_END),
     },
-    'welcome-3': {
-        'meta': 'Klaviyo: fluxo Welcome, e-mail 3, dia 7. Assunto: Every painting we have made, one price',
+    'welcome-4': {
+        'meta': 'Klaviyo: fluxo Welcome, e-mail 4, dia 10. Assunto: Every painting we have made, one price',
         'html': head('Every painting we have made, one price', '150+ wallpapers, plus every new edition. Pay once.')
         + topbar('VESPRO™ Editions', '$19.99') + LOGO
         + hero('VESPRO™ Editions', 'Every painting. <em style="color:#d9b878;">One price.</em>',
                'If you could not pick just one mood, this is the easy answer: every painting we have made, 150+ so far, plus every edition we release from now on.')
-        + picture(utm('/collections/complete', 3), 'complete', 'Four paintings from the VESPRO Editions collection')
+        + picture(utm('/collections/complete', 4), 'complete', 'Four paintings from the VESPRO Editions collection')
         + checklist(['All 9 collections plus exclusive paintings you will not find in any collection',
                      'Every new edition added at no extra cost, in your members area',
                      'Every painting in 4K (3840 x 2160)',
@@ -394,7 +411,7 @@ EMAILS.update({
           <p style="margin:4px 0 0;font-size:12px;color:{MUTED};">The 9 collections cost $31.91 bought one by one</p>
         </td></tr>
 '''
-        + cta(utm('/collections/complete', 3), 'See VESPRO™ Editions')
+        + cta(utm('/collections/complete', 4), 'See VESPRO™ Editions')
         + boxed('Not sure yet? Reply to this email with your screen and the kind of paintings you like, and a real person will point you to the right collection.')
         + help_grid()
         + footer(LIST_NOTE),
@@ -405,7 +422,7 @@ EMAILS.update({
                  '- Pay once and keep the files for life. No subscription\n'
                  '- 14-day money-back guarantee\n\n'
                  '$19.99 (the 9 collections cost $31.91 bought one by one)\n'
-                 f'See VESPRO™ Editions: {utm("/collections/complete", 3)}\n\n'
+                 f'See VESPRO™ Editions: {utm("/collections/complete", 4)}\n\n'
                  'Not sure yet? Reply to this email with your screen and the kind of paintings you like, and a real person will point you to the right collection.\n\n'
                  + LIST_NOTE + '\n' + TEXT_END),
     },
@@ -487,6 +504,48 @@ EMAILS.update({
                  f'Get everything for $14.99: {{{{ event.CartURL|safe }}}},complete{cart_utm(2)}\n'
                  f'Finish my original order: {{{{ event.CartURL|safe }}}}{cart_utm(2)}\n\n'
                  + CART_NOTE + '\n' + TEXT_END),
+    },
+})
+
+# Depois da compra (gatilho: Placed Order, origem API). O 2 só para quem ainda não tem o Editions: aí o evento traz em
+# Recommendations o Editions com o preço de upgrade (Price) e o link que já abate o que foi pago (URL).
+EMAILS.update({
+    'after-1': {
+        'meta': 'Klaviyo: fluxo After purchase, e-mail 1, dia 3. Assunto: How does it look on your screen?',
+        'html': head('How does it look on your screen?', 'Send us a photo, or tell us what is not right.')
+        + topbar('Order {{ event.OrderNumber }}', 'VESPRO™') + LOGO
+        + hero('Your paintings', 'How does it look on <em style="color:#d9b878;">your screen?</em>',
+               'Your paintings have had a few days to settle in. Take a photo of your setup and reply to this email. If you say yes, we share our favorites on Instagram.')
+        + cta(f'{SITE}/members', 'Open my members area')
+        + boxed('<b style="color:#fff;">Something not right?</b> Tell us too. We help you fix it, or refund you in full within 14 days of your order.')
+        + divider() + setup()
+        + help_grid()
+        + footer(BUYER_NOTE),
+        'text': ('How does it look on your screen?\n\nYour paintings have had a few days to settle in. Take a photo of your setup and reply to this email. If you say yes, we share our favorites on Instagram.\n\n'
+                 f'Open my members area: {SITE}/members\n\nSomething not right? Tell us too. We help you fix it, or refund you in full within 14 days of your order.\n\n'
+                 + TEXT_SETUP + BUYER_NOTE + '\n' + TEXT_END),
+    },
+    'after-2': {
+        'meta': 'Klaviyo: fluxo After purchase, e-mail 2, dia 7, só para quem não tem o Editions. Assunto: Your order is now a discount',
+        'html': head('Your order is now a discount', 'What you paid counts towards every painting we have made.')
+        + topbar('VESPRO™ Editions', 'Your price {{ event.Recommendations.0.Price }}') + LOGO
+        + hero('VESPRO™ Editions', 'Your order is now <em style="color:#d9b878;">a discount</em>',
+               'What you paid counts towards VESPRO™ Editions: every collection we have made, the exclusive paintings, and every new edition from now on.')
+        + picture('{{ event.Recommendations.0.URL }}', 'complete', 'Four paintings from the VESPRO Editions collection')
+        + f'''        <tr><td align="center" style="padding:18px 32px 0;">
+          <p style="margin:0;font-size:26px;font-family:{SERIF};color:#ffffff;"><span style="font-size:18px;color:{DIM};text-decoration:line-through;">{{{{ event.Recommendations.0.WasPrice }}}}</span>&nbsp; {{{{ event.Recommendations.0.Price }}}}</p>
+          <p style="margin:4px 0 0;font-size:12px;color:{MUTED};">One payment. No subscription. 14-day money-back guarantee.</p>
+        </td></tr>
+'''
+        + cta('{{ event.Recommendations.0.URL }}', 'Complete my collection')
+        + boxed('Happy with what you have? That is fine too. Your paintings stay in your members area, and the offer is there if you change your mind.')
+        + help_grid()
+        + footer(BUYER_NOTE),
+        'text': ('Your order is now a discount\n\nWhat you paid counts towards VESPRO™ Editions: every collection we have made, the exclusive paintings, and every new edition from now on.\n\n'
+                 'Your price: {{ event.Recommendations.0.Price }} instead of {{ event.Recommendations.0.WasPrice }}. One payment. No subscription. 14-day money-back guarantee.\n\n'
+                 'Complete my collection: {{ event.Recommendations.0.URL|safe }}\n\n'
+                 'Happy with what you have? That is fine too. Your paintings stay in your members area, and the offer is there if you change your mind.\n\n'
+                 + BUYER_NOTE + '\n' + TEXT_END),
     },
 })
 

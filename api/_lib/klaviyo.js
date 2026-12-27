@@ -63,4 +63,15 @@ export function subscribe({ email, source }) {
   });
 }
 
+/** true se o e-mail já pediu o pack grátis (o evento grava FreePack no perfil): é o que deixa a pessoa voltar à área só com o e-mail. */
+export async function hasFreePack(email) {
+  const key = process.env.KLAVIYO_PRIVATE_KEY;
+  if (!key || /["\\]/.test(email)) return false;
+  const q = `filter=${encodeURIComponent(`equals(email,"${email}")`)}&${encodeURIComponent('fields[profile]')}=properties`;
+  const res = await fetch(`${API}/profiles?${q}`, { headers: { Authorization: `Klaviyo-API-Key ${key}`, revision: REVISION, accept: 'application/vnd.api+json' },
+    signal: AbortSignal.timeout(5000) });
+  if (!res.ok) throw new Error(`Klaviyo ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return ((await res.json()).data || []).some((p) => p.attributes?.properties?.FreePack === true);
+}
+
 export const validEmail = (e) => typeof e === 'string' && e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);

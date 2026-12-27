@@ -1,11 +1,12 @@
-// POST /api/library {email}, {order: "cs_…"} ou {free: true} (pack grátis) → todas as artes que a pessoa comprou, com o id de cada arquivo
+// POST /api/library {email}, {order: "cs_…"}, {free: true} ou {email, free: true} → todas as artes que a pessoa tem, com o id de cada arquivo
 // para baixar direto (área de membros, /members). As compras vêm do Stripe e as artes das pastas de DELIVERY_LINKS.
+// Quem só tem o pack grátis também entra pelo e-mail: free = true vem do aparelho que fez o pedido; nos outros, o Klaviyo confirma.
 import { ordersByEmail, orderById, keysOf } from './_lib/orders.js';
 import { grantedKeys } from './_lib/access.js';
 import { deliveryLinks } from './_lib/links.js';
-import { sectionsOf } from './_lib/drive.js';
+import { sectionsOf, phoneVersions } from './_lib/drive.js';
 import { PRODUCTS, FREE_PACK, BRAND, upgradePrice, normalizeCart } from './_lib/products.js';
-import { validEmail } from './_lib/klaviyo.js';
+import { validEmail, hasFreePack } from './_lib/klaviyo.js';
 import { allow, ipOf, jsonBody, MIN } from './_lib/limit.js';
 
 const PACKS = Object.keys(PRODUCTS).filter((k) => PRODUCTS[k].kind === 'pack');
@@ -27,7 +28,15 @@ export async function libraryFor(keys) {
   const all = keys.includes('complete');
   const wanted = [...(all ? ['complete', 'signature', 'shadows', 'sporting', ...PACKS] : keys), FREE_PACK.key];
   const groups = await Promise.all([...new Set(wanted)].filter((k) => links[k]).map((k) => group(k, links[k])));
-  if (!all) return groups.filter((g) => g.sections.length || g.key !== FREE_PACK.key);
+  if (!all) {
+    // a pasta do pack grátis só tem as de computador: as mesmas artes em versão de celular vêm da pasta do Editions (só essas saem na resposta)
+    const gift = groups.find((g) => g.key === FREE_PACK.key);
+    if (gift?.sections.length === 1) {
+      const phone = await phoneVersions(links.complete, gift.sections[0].files).catch((e) => { console.error('Pack grátis sem as versões de celular', e.message); return []; });
+      if (phone.length) gift.sections.push({ label: 'Phone', files: phone });
+    }
+    return groups.filter((g) => g.sections.length || g.key !== FREE_PACK.key);
+  }
   const inPacks = new Set(groups.filter((g) => g.key !== 'complete').flatMap((g) => g.sections.flatMap((s) => s.files.map((f) => `${s.label}:${f.key}`))));
   return groups.map((g) => (g.key !== 'complete' ? g : { ...g, sections: g.sections
     .map((s) => ({ ...s, files: s.files.filter((f) => !inPacks.has(`${s.label}:${f.key}`)) })).filter((s) => s.files.length) }))
@@ -55,19 +64,21 @@ export default async function handler(req, res) {
   const b = jsonBody(req);
   if (!b) return res.status(400).json({ ok: false, error: 'Invalid request.' });
   const free = b.free === true, order = String(b.order || ''), email = String(b.email || '').trim();
-  if (free ? false : order ? !/^cs_(test|live)_[A-Za-z0-9]+$/.test(order) : !validEmail(email.toLowerCase())) {
+  if (free && !email ? false : order ? !/^cs_(test|live)_[A-Za-z0-9]+$/.test(order) : !validEmail(email.toLowerCase())) {
     return res.status(400).json({ ok: false, error: 'Please enter a valid email.' });
   }
   if (!allow(`library:${ipOf(req)}`, 20, 10 * MIN)) return res.status(429).json({ ok: false, error: 'Too many requests. Please wait a few minutes and try again.' });
   res.setHeader('Cache-Control', 'no-store');
-  if (free) return res.status(200).json({ ok: true, products: [FREE_PACK.key], groups: await libraryFor([]) });   // link do e-mail do pack grátis
+  const freeOnly = async () => res.status(200).json({ ok: true, products: [FREE_PACK.key], upgrade: null, groups: await libraryFor([]) });
+  if (free && !email) return freeOnly();   // link do e-mail do pack grátis
   try {
-    const orders = await ordersFor(order, email);
+    const orders = await ordersFor(order, email).catch((e) => { if (free) { console.error(e); return []; } throw e; });
     const keys = normalizeCart([...keysOf(orders), ...(order ? [] : grantedKeys(email))]);   // compras + acesso liberado à mão
     if (!keys.length) {
+      if (free || (!order && await hasFreePack(email.toLowerCase()).catch((e) => { console.error(e); return false; }))) return freeOnly();
       return res.status(404).json({ ok: false, code: 'not_found', error: order
         ? 'This order is not paid yet, or the link is incomplete. Try the email you used at checkout.'
-        : 'We could not find an order with this email. Check the spelling, or try the other email you may have used at checkout.' });
+        : 'We could not find an order or a free pack with this email. Check the spelling, or try the other email you may have used.' });
     }
     return res.status(200).json({ ok: true, products: keys, upgrade: upgradeFor(orders, keys), groups: await libraryFor(keys) });
   } catch (e) {

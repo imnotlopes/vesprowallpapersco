@@ -1,0 +1,14 @@
+Your order is now a discount
+
+What you paid counts towards VESPRO™ Editions: every collection we have made, the exclusive paintings, and every new edition from now on.
+
+Your price: {{ event.Recommendations.0.Price }} instead of {{ event.Recommendations.0.WasPrice }}. One payment. No subscription. 14-day money-back guarantee.
+
+Complete my collection: {{ event.Recommendations.0.URL|safe }}
+
+Happy with what you have? That is fine too. Your paintings stay in your members area, and the offer is there if you change your mind.
+
+You are receiving this because you bought from VESPRO™.
+Questions? Reply to this email or write to support@vesprowallpapers.com
+
+{% unsubscribe %}

@@ -69,7 +69,7 @@ export const PAGES: Record<string, PageMeta> = {
     path: '/free-4k-wallpapers',
     title: 'Free Oil Painting Wallpapers: 12 in 4K for Desktop & Phone | VESPRO™',
     description:
-      'Download 12 free oil painting wallpapers in 4K for desktop and phone, with real impasto texture. Delivered to your inbox instantly, no account needed.',
+      'Download 12 free oil painting wallpapers in 4K for desktop and phone, with real impasto texture. They open instantly with your email, no payment.',
     keyword: 'free oil painting wallpapers / free 4k desktop wallpapers / free downloadable wallpapers for desktop',
     indexable: true,
     priority: 0.8,

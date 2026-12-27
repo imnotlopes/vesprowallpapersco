@@ -40,6 +40,15 @@ const files = (items) => {
     .filter((f) => !seen.has(f.key) && seen.add(f.key)).sort((a, b) => a.key.localeCompare(b.key));
 };
 
+/** As versões de celular de algumas artes (pelo número do arquivo), tiradas da subpasta Phone de outra coleção. */
+export async function phoneVersions(link, wanted) {
+  const id = folderId(link), num = (k) => (k.match(/^\d{3}(?=-)/) || [])[0];
+  const sub = id && (await listFolder(id)).find((i) => i.folder && LABELS[i.name.trim().toLowerCase()] === 'Phone');
+  if (!sub) return [];
+  const phone = files(await listFolder(sub.id));
+  return wanted.map((w) => { const f = num(w.key) && (phone.find((x) => x.key === w.key) || phone.find((x) => num(x.key) === num(w.key))); return f && { id: f.id, key: w.key }; }).filter(Boolean);
+}
+
 /** Artes de uma coleção, separadas por tela: [{ label, files: [{ id, key }] }]. */
 export async function sectionsOf(link) {
   const id = folderId(link);
