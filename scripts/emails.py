@@ -2,6 +2,8 @@
 # Os três e-mails dividem as mesmas partes (topo, logo, itens com capa, ofertas, ajuda e rodapé), no estilo
 # de e-mail de loja grande: saudação, o que a pessoa recebeu, resumo do pedido e "You might also like".
 # Os dados vêm dos eventos do site (api/_lib/email-data.js): Items[] e Recommendations[] com capa, preço e link.
+# Visual (27/12/2026): marca nova, igual ao site. Logo pintada no topo, fundo de tinta azul-noite, título em Inter com a
+# palavra em Instrument Serif, botão dourado com ponta de pincelada. As peças saem de scripts/marca.py (public/img/email/brand).
 # Rodar: python scripts/emails.py  (depois copiar cada HTML para o template do Klaviyo)
 import os
 
@@ -9,9 +11,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'docs', 'emails')
 SITE = 'https://www.vesprowallpapers.com'
 
-BG, CARD, PANEL, LINE, GOLD, TEXT, MUTED, DIM = '#e9e6e0', '#060a10', '#0b1118', '#1d2530', '#d9b878', '#d9d9d9', '#a6a6a6', '#8a8f96'
-FONT = "-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
-SERIF = "Georgia,'Times New Roman',serif"
+INK, PANEL, LINE, GOLD, TEXT, MUTED, DIM = '#060a10', '#0b121c', '#1d2530', '#d9b878', '#d9d9d9', '#a6a6a6', '#8a8f96'
+FONT = "Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
+SERIF = "'Instrument Serif',Georgia,'Times New Roman',serif"
+ART = f'{SITE}/img/email/brand'
+EM = f'<em style="font-family:{SERIF};font-style:italic;font-weight:400;letter-spacing:0;">'
 
 
 def head(title, preheader):
@@ -20,13 +24,17 @@ def head(title, preheader):
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<meta name="supported-color-schemes" content="dark" />
 <title>{title}</title>
+<style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&display=swap');</style>
+<!--[if mso]><style>*{{font-family:Arial,sans-serif !important;}}</style><![endif]-->
 </head>
-<body style="margin:0;padding:0;background:{BG};">
+<body style="margin:0;padding:0;background:{INK};">
   <div style="display:none;max-height:0;overflow:hidden;">{preheader}</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{BG};padding:16px 12px 40px;">
-    <tr><td align="center">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:{CARD};border-radius:16px;overflow:hidden;font-family:{FONT};">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{INK}" background="{ART}/fundo.jpg" style="background-color:{INK};background-image:url({ART}/fundo.jpg);">
+    <tr><td align="center" style="padding:16px 12px 32px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;font-family:{FONT};">
 '''
 
 
@@ -40,9 +48,8 @@ def topbar(left, right):
 '''
 
 
-LOGO = f'''        <tr><td align="center" style="padding:26px 32px 4px;">
-          <a href="{SITE}" style="text-decoration:none;"><img src="{SITE}/img/brand/apple-touch-icon.png" width="56" height="56" alt="VESPRO" style="display:block;border:0;border-radius:12px;margin:0 auto;" /></a>
-          <div style="font-family:{SERIF};font-size:13px;letter-spacing:6px;color:{GOLD};padding-top:10px;">VESPRO</div>
+LOGO = f'''        <tr><td>
+          <a href="{SITE}" style="text-decoration:none;"><img src="{ART}/topo.jpg" width="600" alt="VESPRO" style="display:block;width:100%;height:auto;border:0;border-radius:14px;font-family:{FONT};font-size:22px;color:#ffffff;" /></a>
         </td></tr>
 '''
 
@@ -50,7 +57,7 @@ LOGO = f'''        <tr><td align="center" style="padding:26px 32px 4px;">
 def hero(eyebrow, h1, body):
     return f'''        <tr><td align="center" style="padding:22px 40px 4px;">
           <p style="margin:0 0 10px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:{GOLD};font-weight:700;">{eyebrow}</p>
-          <h1 style="margin:0;font-family:{SERIF};font-weight:400;font-size:32px;line-height:1.15;color:#ffffff;">{h1}</h1>
+          <h1 style="margin:0;font-family:{FONT};font-weight:500;font-size:34px;line-height:1.12;letter-spacing:-0.02em;color:#ffffff;">{h1}</h1>
         </td></tr>
         <tr><td align="center" style="padding:14px 44px 6px;">
           <p style="margin:0;font-size:15px;line-height:1.6;color:{TEXT};">{body}</p>
@@ -67,7 +74,7 @@ def note(text):
 
 
 def divider(pad='26px 32px 0'):
-    return f'''        <tr><td style="padding:{pad};"><div style="border-top:1px solid {LINE};font-size:0;line-height:0;">&nbsp;</div></td></tr>
+    return f'''        <tr><td style="padding:{pad};"><img src="{ART}/linha.png" width="536" alt="" style="display:block;width:100%;height:auto;border:0;" /></td></tr>
 '''
 
 
@@ -78,15 +85,18 @@ def section_title(text, pad='24px 32px 4px'):
 '''
 
 
-def button(href, label, solid=True, small=False):
-    pad = '9px 16px' if small else '13px 26px'
-    size = '11px' if small else '13px'
-    if solid:
-        style = f'background:{GOLD};color:{CARD};'
-    else:
-        style = f'background:transparent;color:#ffffff;border:1px solid #3a4048;'
-    return (f'<a href="{href}" style="display:inline-block;padding:{pad};border-radius:999px;{style}font-size:{size};'
-            f'font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;">{label}</a>')
+def button(href, label, small=False, solid=True):
+    if not solid:   # segunda opção: só o contorno
+        return (f'<a href="{href}" style="display:inline-block;padding:10px 18px;border:1px solid #3a4048;border-radius:8px;font-size:11px;font-weight:700;'
+                f'letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;color:#ffffff;">{label}</a>')
+    h, pad, size, end = (34, 10, 12, '-p') if small else (46, 22, 13, '')
+    caps = '' if small else 'letter-spacing:0.06em;text-transform:uppercase;'
+    cap = lambda side: (f'<td width="6" style="font-size:0;line-height:0;"><a href="{href}"><img src="{ART}/botao{end}-{side}.png" width="6" height="{h}" alt="" '
+                        f'style="display:block;border:0;" /></a></td>')
+    return (f'<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;"><tr>{cap("e")}'
+            f'<td height="{h}" bgcolor="{GOLD}" background="{ART}/tinta.jpg" style="height:{h}px;background-color:{GOLD};background-image:url({ART}/tinta.jpg);">'
+            f'<a href="{href}" style="display:block;padding:0 {pad}px;font-size:{size}px;line-height:{h}px;font-weight:700;{caps}'
+            f'text-decoration:none;white-space:nowrap;color:{INK};">{label}</a></td>{cap("d")}</tr></table>')
 
 
 def items(with_price):
@@ -97,8 +107,8 @@ def items(with_price):
             {{% for item in event.Items %}}
             <tr><td style="padding:16px 0;{{% if not forloop.last %}}border-bottom:1px solid {LINE};{{% endif %}}">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-                <td width="136" valign="top"><a href="{{{{ item.DownloadLink }}}}"><img src="{{{{ item.ImageURL }}}}" width="136" alt="" style="display:block;width:136px;height:auto;border:0;border-radius:8px;" /></a></td>
-                <td valign="top" style="padding-left:16px;">
+                <td width="100" valign="top"><a href="{{{{ item.DownloadLink }}}}"><img src="{{{{ item.ImageURL }}}}" width="100" alt="" style="display:block;width:100px;height:auto;border:0;border-radius:8px;" /></a></td>
+                <td valign="top" style="padding-left:14px;">
                   <p style="margin:0 0 4px;font-size:15px;line-height:1.35;color:#ffffff;font-weight:600;">{{{{ item.ProductName }}}}</p>
                   <p style="margin:0 0 8px;font-size:12px;line-height:1.5;color:{MUTED};">A download button on every painting</p>
                   {price}{button('{{ item.DownloadLink }}', 'Open and download', small=True)}
@@ -160,7 +170,7 @@ def recommendations(title='You might also like'):
 
 def boxed(text):
     return f'''        <tr><td style="padding:26px 32px 0;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #6b5c3e;border-radius:12px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{PANEL};border:1px solid #5b4e36;border-radius:14px;">
             <tr><td style="padding:16px 20px;font-size:13px;line-height:1.55;color:{TEXT};">{text}</td></tr>
           </table>
         </td></tr>
@@ -185,7 +195,7 @@ def footer(extra):
             (f'{SITE}/wallpapers', 'Collections'), (f'{SITE}/collections/complete', 'Editions'),
             (f'{SITE}/free-4k-wallpapers', 'Free wallpapers'), ('https://www.instagram.com/vesprowallpapers.co/', 'Instagram')])
     return divider('28px 32px 0') + f'''        <tr><td align="center" style="padding:22px 32px 34px;">
-          <div style="font-family:{SERIF};font-size:18px;letter-spacing:7px;color:#ffffff;padding-bottom:12px;">VESPRO</div>
+          <a href="{SITE}" style="text-decoration:none;"><img src="{ART}/vespro.png" width="120" alt="VESPRO" style="display:block;border:0;margin:0 auto 16px;font-size:16px;color:#ffffff;" /></a>
           <p style="margin:0 0 16px;font-size:12px;line-height:1.6;">{links}</p>
           <p style="margin:0 0 6px;font-size:12px;line-height:1.6;color:{DIM};">{extra}</p>
           <p style="margin:0 0 6px;font-size:12px;line-height:1.6;color:{DIM};">Questions? Reply to this email or write to <a href="mailto:support@vesprowallpapers.com" style="color:{GOLD};">support@vesprowallpapers.com</a></p>
@@ -212,7 +222,7 @@ EMAILS = {
     'order-delivery': {
         'meta': 'Klaviyo: fluxo Order delivery (gatilho Placed Order, origem API). Assunto: Your VESPRO™ members area is open',
         'html': head('Your VESPRO™ members area is open', 'Everything you bought is inside, ready to download.')
-        + topbar('Order {{ event.OrderNumber }}', '{{ event.OrderDate }}') + LOGO
+        + LOGO + topbar('Order {{ event.OrderNumber }}', '{{ event.OrderDate }}')
         + hero('Order confirmed', GREETING, 'Thank you for your order. Your members area is open, with a download button on every painting. Come back anytime and sign in with this email address, no password needed.')
         + note('Instant delivery · Full resolution · Yours to keep')
         + items(with_price=True)
@@ -236,7 +246,7 @@ EMAILS = {
     'download-links-resend': {
         'meta': 'Klaviyo: fluxo Download links resend (gatilho Requested Download Links, origem API). Assunto: Your VESPRO™ download links',
         'html': head('Your VESPRO™ download links', 'Everything you bought, in one place.')
-        + topbar('Your downloads', 'VESPRO™') + LOGO
+        + LOGO + topbar('Your downloads', 'VESPRO™')
         + hero('Your downloads', 'Here are your <em style="color:#d9b878;">links</em>.', 'You asked for your download links again, so here is everything you have bought from VESPRO™. Each button opens your members area, with a download button on every painting.')
         + items(with_price=False)
         + divider() + setup()
@@ -253,7 +263,7 @@ EMAILS = {
     'free-pack': {
         'meta': 'Klaviyo: fluxo Free pack delivery (site) (gatilho Requested Free Pack, origem API). Assunto: Your 12 free wallpapers are open',
         'html': head('Your 12 free wallpapers are open', 'Come back anytime with your email. No password.')
-        + topbar('VESPRO™ First Strokes', '12 free wallpapers') + LOGO
+        + LOGO + topbar('VESPRO™ First Strokes', '12 free wallpapers')
         + hero('VESPRO™ First Strokes', 'Your 12 free wallpapers are <em style="color:#d9b878;">open</em>', 'They are waiting in your members area, sized for your laptop and your phone, with a download button on every painting. Come back anytime and sign in with this email address, no password needed.')
         + note('Full resolution · Desktop and phone versions')
         + f'''        <tr><td style="padding:20px 32px 0;">
@@ -345,7 +355,7 @@ EMAILS.update({
     'welcome-1': {
         'meta': 'Klaviyo: fluxo Welcome (gatilho entrou na lista VESPRO™ Newsletter), e-mail 1, dia 2. Assunto: Which one made it to your screen?',
         'html': head('Which one made it to your screen?', 'Send us a photo. We read every one.')
-        + topbar('Your 12 paintings', 'VESPRO™') + LOGO
+        + LOGO + topbar('Your 12 paintings', 'VESPRO™')
         + hero('First Strokes', 'Which one made it to <em style="color:#d9b878;">your screen?</em>',
                'Your 12 free paintings are in your members area. We are curious which one won.')
         + picture(FREE_AREA, 'free', 'Four of the twelve free VESPRO paintings')
@@ -361,7 +371,7 @@ EMAILS.update({
     'welcome-2': {
         'meta': 'Klaviyo: fluxo Welcome, e-mail 2, dia 4. Assunto: Before you buy anything from us',
         'html': head('Before you buy anything from us', 'Four things worth knowing about VESPRO™.')
-        + topbar('How we work', 'VESPRO™') + LOGO
+        + LOGO + topbar('How we work', 'VESPRO™')
         + hero('How we work', 'Before you buy <em style="color:#d9b878;">anything</em> from us',
                'You found us on the internet, and it is smart to be careful with a shop you just met. So here is how we work.')
         + passage('You try it first', 'Your 12 free paintings are the full files, the same quality we sell. If they look good on your screen, so will the rest.')
@@ -381,7 +391,7 @@ EMAILS.update({
     'welcome-3': {
         'meta': 'Klaviyo: fluxo Welcome, e-mail 3, dia 7. Assunto: Pick a mood for your screen',
         'html': head('Pick a mood for your screen', 'Dark mode, sports cars, open sea or city nights.')
-        + topbar('Pick a mood', 'VESPRO™') + LOGO
+        + LOGO + topbar('Pick a mood', 'VESPRO™')
         + hero('Our collections', 'Pick a <em style="color:#d9b878;">mood</em> for your screen',
                'We release our work the way printmakers do, in editions. Each one has a name, a theme and a mood. Here are four places to start. The one you pick opens in the members area you already know.')
         + collections(CARDS, 3)
@@ -397,7 +407,7 @@ EMAILS.update({
     'welcome-4': {
         'meta': 'Klaviyo: fluxo Welcome, e-mail 4, dia 10. Assunto: Every painting we have made, one price',
         'html': head('Every painting we have made, one price', '150+ wallpapers, plus every new edition. Pay once.')
-        + topbar('VESPRO™ Editions', '$19.99') + LOGO
+        + LOGO + topbar('VESPRO™ Editions', '$19.99')
         + hero('VESPRO™ Editions', 'Every painting. <em style="color:#d9b878;">One price.</em>',
                'If you could not pick just one mood, this is the easy answer: every painting we have made, 150+ so far, plus every edition we release from now on.')
         + picture(utm('/collections/complete', 4), 'complete', 'Four paintings from the VESPRO Editions collection')
@@ -407,7 +417,7 @@ EMAILS.update({
                      'Pay once and keep the files for life. No subscription',
                      '14-day money-back guarantee'])
         + f'''        <tr><td align="center" style="padding:14px 32px 0;">
-          <p style="margin:0;font-size:26px;font-family:{SERIF};color:#ffffff;">$19.99</p>
+          <p style="margin:0;font-size:30px;font-weight:600;letter-spacing:-0.02em;color:#ffffff;">$19.99</p>
           <p style="margin:4px 0 0;font-size:12px;color:{MUTED};">The 9 collections cost $31.91 bought one by one</p>
         </td></tr>
 '''
@@ -459,7 +469,7 @@ EMAILS.update({
     'cart-1': {
         'meta': 'Klaviyo: fluxo Abandoned cart (gatilho Started Checkout, origem API), e-mail 1, 1 hora depois. Assunto: Your wallpapers are still waiting',
         'html': head('Your wallpapers are still waiting', 'Your paintings are saved. Pick up right where you left off.')
-        + topbar('Your cart', 'VESPRO™') + LOGO
+        + LOGO + topbar('Your cart', 'VESPRO™')
         + hero('Your cart', 'Still <em style="color:#d9b878;">thinking it over?</em>',
                'Your paintings are saved. One click opens your cart with everything still in it.')
         + cart_lines()
@@ -477,7 +487,7 @@ EMAILS.update({
     'cart-2': {
         'meta': 'Klaviyo: fluxo Abandoned cart, e-mail 2, 24 horas depois, só para quem não tinha o Editions no carrinho. Assunto: Every VESPRO™ painting for $14.99?',
         'html': head('Every VESPRO™ painting for $14.99?', 'Add VESPRO™ Editions to your cart and pay $14.99 instead of $19.99.')
-        + topbar('VESPRO™ Editions', 'Cart price $14.99') + LOGO
+        + LOGO + topbar('VESPRO™ Editions', 'Cart price $14.99')
         + hero('VESPRO™ Editions', 'Why pick one, when you can have <em style="color:#d9b878;">every painting?</em>',
                'Add VESPRO™ Editions to your cart and get every wallpaper we have made, 150+ and growing, plus every new edition, for $14.99 instead of $19.99.')
         + picture(f'{{{{ event.CartURL }}}},complete{cart_utm(2)}', 'complete', 'Four paintings from the VESPRO Editions collection')
@@ -486,7 +496,7 @@ EMAILS.update({
                      'Pay once and keep the files for life. No subscription',
                      '14-day money-back guarantee'])
         + f'''        <tr><td align="center" style="padding:14px 32px 0;">
-          <p style="margin:0;font-size:26px;font-family:{SERIF};color:#ffffff;">$14.99</p>
+          <p style="margin:0;font-size:30px;font-weight:600;letter-spacing:-0.02em;color:#ffffff;">$14.99</p>
           <p style="margin:4px 0 0;font-size:12px;line-height:1.5;color:{MUTED};">Cart price, $19.99 everywhere else. It replaces the collections in your cart, so $14.99 is your total.</p>
         </td></tr>
 '''
@@ -513,7 +523,7 @@ EMAILS.update({
     'after-1': {
         'meta': 'Klaviyo: fluxo After purchase, e-mail 1, dia 3. Assunto: How does it look on your screen?',
         'html': head('How does it look on your screen?', 'Send us a photo, or tell us what is not right.')
-        + topbar('Order {{ event.OrderNumber }}', 'VESPRO™') + LOGO
+        + LOGO + topbar('Order {{ event.OrderNumber }}', 'VESPRO™')
         + hero('Your paintings', 'How does it look on <em style="color:#d9b878;">your screen?</em>',
                'Your paintings have had a few days to settle in. Take a photo of your setup and reply to this email. If you say yes, we share our favorites on Instagram.')
         + cta(f'{SITE}/members', 'Open my members area')
@@ -528,12 +538,12 @@ EMAILS.update({
     'after-2': {
         'meta': 'Klaviyo: fluxo After purchase, e-mail 2, dia 7, só para quem não tem o Editions. Assunto: Your order is now a discount',
         'html': head('Your order is now a discount', 'What you paid counts towards every painting we have made.')
-        + topbar('VESPRO™ Editions', 'Your price {{ event.Recommendations.0.Price }}') + LOGO
+        + LOGO + topbar('VESPRO™ Editions', 'Your price {{ event.Recommendations.0.Price }}')
         + hero('VESPRO™ Editions', 'Your order is now <em style="color:#d9b878;">a discount</em>',
                'What you paid counts towards VESPRO™ Editions: every collection we have made, the exclusive paintings, and every new edition from now on.')
         + picture('{{ event.Recommendations.0.URL }}', 'complete', 'Four paintings from the VESPRO Editions collection')
         + f'''        <tr><td align="center" style="padding:18px 32px 0;">
-          <p style="margin:0;font-size:26px;font-family:{SERIF};color:#ffffff;"><span style="font-size:18px;color:{DIM};text-decoration:line-through;">{{{{ event.Recommendations.0.WasPrice }}}}</span>&nbsp; {{{{ event.Recommendations.0.Price }}}}</p>
+          <p style="margin:0;font-size:30px;font-weight:600;letter-spacing:-0.02em;color:#ffffff;"><span style="font-size:18px;color:{DIM};text-decoration:line-through;">{{{{ event.Recommendations.0.WasPrice }}}}</span>&nbsp; {{{{ event.Recommendations.0.Price }}}}</p>
           <p style="margin:4px 0 0;font-size:12px;color:{MUTED};">One payment. No subscription. 14-day money-back guarantee.</p>
         </td></tr>
 '''
@@ -548,6 +558,9 @@ EMAILS.update({
                  + BUYER_NOTE + '\n' + TEXT_END),
     },
 })
+
+for _e in EMAILS.values():
+    _e['html'] = _e['html'].replace('<em style="color:#d9b878;">', EM)
 
 os.makedirs(OUT, exist_ok=True)
 for name, e in EMAILS.items():
