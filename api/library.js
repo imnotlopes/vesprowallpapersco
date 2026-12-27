@@ -1,9 +1,10 @@
 // POST /api/library {email}, {order: "cs_…"} ou {free: true} (pack grátis) → todas as artes que a pessoa comprou, com o id de cada arquivo
 // para baixar direto (área de membros, /members). As compras vêm do Stripe e as artes das pastas de DELIVERY_LINKS.
 import { ordersByEmail, orderById, keysOf } from './_lib/orders.js';
+import { grantedKeys } from './_lib/access.js';
 import { deliveryLinks } from './_lib/links.js';
 import { sectionsOf } from './_lib/drive.js';
-import { PRODUCTS, FREE_PACK, BRAND, upgradePrice } from './_lib/products.js';
+import { PRODUCTS, FREE_PACK, BRAND, upgradePrice, normalizeCart } from './_lib/products.js';
 import { validEmail } from './_lib/klaviyo.js';
 import { allow, ipOf, jsonBody, MIN } from './_lib/limit.js';
 
@@ -62,7 +63,7 @@ export default async function handler(req, res) {
   if (free) return res.status(200).json({ ok: true, products: [FREE_PACK.key], groups: await libraryFor([]) });   // link do e-mail do pack grátis
   try {
     const orders = await ordersFor(order, email);
-    const keys = keysOf(orders);
+    const keys = normalizeCart([...keysOf(orders), ...(order ? [] : grantedKeys(email))]);   // compras + acesso liberado à mão
     if (!keys.length) {
       return res.status(404).json({ ok: false, code: 'not_found', error: order
         ? 'This order is not paid yet, or the link is incomplete. Try the email you used at checkout.'

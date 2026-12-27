@@ -181,6 +181,12 @@ ok(res.body.upgrade.order === 'cs_test_789' && res.body.upgrade.price === 1200, 
 ok(!JSON.stringify(res.body).includes('buyer@'), 'área: o e-mail do pedido não sai na resposta');
 res = await area({ order: 'cs_test_456' }); ok(res.code === 404, 'área: pedido não pago não abre');
 res = await area({ email: 'nobody@example.com' }); ok(res.code === 404 && res.body.code === 'not_found', 'área: e-mail sem compra avisa');
+process.env.MEMBERS_ACCESS = '{"Dono@Example.com":["complete"],"buyer@example.com":["winter","naoexiste"]}';
+res = await area({ email: ' dono@example.com ' }, '9.9.9.3'); ok(res.code === 200 && res.body.products.join() === 'complete' && res.body.upgrade === null, 'área: acesso liberado à mão abre sem compra');
+res = await area({ email: 'buyer@example.com' }, '9.9.9.3'); ok(res.body.products.join() === 'ocean,cities,winter', 'área: acesso à mão soma com as compras e ignora produto que não existe');
+res = await area({ email: 'nobody@example.com' }, '9.9.9.3'); ok(res.code === 404, 'área: acesso à mão não abre para outro e-mail');
+process.env.MEMBERS_ACCESS = '{quebrado'; res = await area({ email: 'buyer@example.com' }, '9.9.9.3'); ok(res.code === 200 && res.body.products.join() === 'ocean,cities', 'área: variável com erro não derruba a área');
+delete process.env.MEMBERS_ACCESS;
 res = await area({ free: true }); ok(res.code === 200 && res.body.products.join() === 'free' && res.body.groups.every((g) => g.key === 'free'), 'área: link do pack grátis abre só o pack grátis');
 res = await area({ email: 'x' }); ok(res.code === 400, 'área: e-mail inválido é recusado');
 for (let i = 0; i < 21; i++) res = await area({ email: 'x@example.com' }, '9.9.9.2');
