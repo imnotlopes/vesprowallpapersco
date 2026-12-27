@@ -6,7 +6,7 @@ import WallGrid from '../../components/WallGrid.astro';
 import Gallery from '../../components/Gallery.astro';
 import ProductPanel from '../../components/ProductPanel.astro';
 import { PRODUCTS } from '../../../api/_lib/products.js';
-import { SITE } from '../../config';
+import { SITE, metaDescription } from '../../config';
 import { WALLPAPERS, THEMES, preview, byTheme, byCollection, themeIndexable } from '../../data/wallpapers';
 import type { Wallpaper } from '../../data/wallpapers';
 
@@ -16,7 +16,6 @@ export function getStaticPaths() {
 const { w } = Astro.props as { w: Wallpaper };
 const theme = THEMES[w.theme];
 const pack = w.collection;   // null = obra que só vem no VESPRO™ Editions
-const res = w.hd ? 'HD' : '4K';
 const related = byTheme(w.theme).filter((x) => x.slug !== w.slug).slice(0, 6);
 const more = related.length < 3 ? WALLPAPERS.filter((x) => x.theme !== w.theme).slice(0, 6 - related.length) : [];
 const path = `/wallpaper/${w.slug}`;
@@ -26,10 +25,12 @@ const gallery = [w, ...siblings].map((x) => ({ src: preview(x), thumb: preview(x
 const eyebrow = `${theme.name} wallpaper · ${pack ? `${PRODUCTS[pack].collection} ${PRODUCTS[pack].edition}` : 'Editions exclusive'}`;
 const page = {
   path,
-  title: `${w.title}: Oil Painting Wallpaper in ${res} | VESPRO™`,
-  description: `${w.description} Impasto oil painting wallpaper in ${res} for desktop and laptop.`.slice(0, 158),
+  title: `${w.title}: Oil Painting Wallpaper in 4K | VESPRO™`,
+  description: metaDescription(w.description, 'Impasto oil painting wallpaper in 4K for desktop and laptop.'),
   keyword: `${w.title.toLowerCase()} wallpaper`,
-  indexable: true,
+  // Versões noir (Shadows) repetem a obra colorida com outro texto mínimo: ficam no ar, mas fora do índice.
+  // A busca por preto e branco fica com /wallpapers/noir e /collections/shadows.
+  indexable: w.theme !== 'noir',
   priority: 0.6,
 };
 const themeLink = themeIndexable(w.theme) ? `/wallpapers/${w.theme}` : '/wallpapers';
@@ -66,7 +67,7 @@ const jsonLd = [
           <div class="pdp__acc">
             <details open><summary>Specs</summary>
               <ul class="specs">
-                <li><b>Desktop & laptop:</b> {w.hd ? 'HD, 1672 × 941 (16:9)' : '4K, 3840 × 2160 (16:9)'}</li>
+                <li><b>Desktop & laptop:</b> 4K, 3840 × 2160 (16:9)</li>
                 <li><b>Works on:</b> Windows PCs, MacBook and iMac, monitors</li>
                 <li><b>Style:</b> impasto oil painting, visible brushstrokes</li>
               </ul></details>

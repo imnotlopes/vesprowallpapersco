@@ -1,0 +1,47 @@
+---
+// Área de membros do site (compras do Stripe): página própria, sem o menu e o rodapé da loja, no modelo da members.vesprowallpapers.com.
+// Entra só com o e-mail da compra (ou pelo link do pedido, ?order=cs_…). A tela é montada em public/js/members.js com os dados de /api/library.
+import '../styles/members.css';
+import { SITE } from '../config';
+import { PRODUCTS } from '../../api/_lib/products.js';
+import { COVERS } from '../data/covers';
+import { WALLPAPERS, byCollection, countLabel, preview } from '../data/wallpapers';
+
+// Títulos das artes: num = artes numeradas ("015-…"); file = artes com nome de arquivo próprio
+const titles = {
+  num: Object.fromEntries(WALLPAPERS.filter((w) => w.source).map((w) => [w.source, w.title])),
+  file: Object.fromEntries(WALLPAPERS.filter((w) => w.file).map((w) => [w.file!.toLowerCase().replace(/[^a-z0-9]+/g, '-'), w.title])),
+};
+// Vitrine das coleções. Só prévias públicas: as artes de quem comprou vêm da API.
+const cols = Object.keys(COVERS).map((key) => {
+  const p = PRODUCTS[key as keyof typeof PRODUCTS] as { collection: string; price: number; blurb: string };
+  const items = byCollection(key), cover = WALLPAPERS.find((w) => w.slug === COVERS[key]) || items[0];
+  return { key, name: p.collection, price: p.price, count: countLabel(items.length), desc: p.blurb.replace(/,? in 4K\./, '.').replace(/\s*4K wallpapers\./, ''),
+    cover: preview(cover, 800), title: cover.title, arts: items.slice(0, 9).map((w) => preview(w, 400)) };
+});
+const mosaic = ['superyacht-sunset', 'havana-classic-cars', 'snow-angel'].map((s) => `/img/home/screens/${s}-desk.webp`);   // as que já estão no site sem marca d'água
+const data = { titles, cols, mosaic, full: PRODUCTS.complete.price, email: SITE.email, instagram: SITE.instagram, store: SITE.url };
+const FONTS = 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700;800&display=swap';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>VESPRO™ Members Area</title>
+  <link rel="canonical" href={`${SITE.url}/members`} />
+  <meta name="theme-color" content="#060a10" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/brand/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href={FONTS} />
+</head>
+<body>
+  <div id="app"><p class="carregando">Loading your collections...</p></div>
+  <noscript><p class="carregando">This page needs JavaScript. Write to {SITE.email} and we will send you your files.</p></noscript>
+  <script is:inline type="application/json" id="dados" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+  <script is:inline src="/js/members.js"></script>
+</body>
+</html>

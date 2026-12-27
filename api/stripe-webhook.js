@@ -1,7 +1,7 @@
 // POST /api/stripe-webhook — evento checkout.session.completed (pago) → evento "Placed Order" no Klaviyo
-// com os links de download (o fluxo do Klaviyo manda o e-mail). Assinatura validada com STRIPE_WEBHOOK_SECRET.
+// com os links da área de membros (o fluxo do Klaviyo manda o e-mail). Assinatura validada com STRIPE_WEBHOOK_SECRET.
 import { verifyWebhook, readRaw, stripe } from './_lib/stripe.js';
-import { itemsFor } from './_lib/links.js';
+import { itemsFor, areaLink } from './_lib/links.js';
 import { orderProducts, PRODUCTS, formatPrice } from './_lib/products.js';
 import { trackEvent, METRICS } from './_lib/klaviyo.js';
 import { productCard, recommendations } from './_lib/email-data.js';
@@ -54,7 +54,7 @@ export default async function handler(req, res) {
         Subtotal: money(s.amount_subtotal), Discount: t.amount_discount ? money(t.amount_discount) : '',
         Tax: t.amount_tax ? money(t.amount_tax) : '', Total: money(s.amount_total || 0),
         ItemNames: items.map((i) => i.name),
-        Items: items.map((i) => ({ ...productCard(i.key), DownloadLink: i.link, Price: money(prices[i.key]) })),
+        Items: items.map((i) => ({ ...productCard(i.key), DownloadLink: areaLink(s.id, i.key), Price: money(prices[i.key]) })),
         Recommendations: recommendations(keys, { upgradeFrom: s.id, paidCents: s.amount_total || 0 }),
       },
       profile: { Customer: true },

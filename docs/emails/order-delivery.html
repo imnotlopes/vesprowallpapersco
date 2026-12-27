@@ -1,14 +1,14 @@
 <!doctype html>
-<!-- Klaviyo: fluxo Order delivery (gatilho Placed Order, origem API). Assunto: Your VESPRO™ wallpapers are ready to download
+<!-- Klaviyo: fluxo Order delivery (gatilho Placed Order, origem API). Assunto: Your VESPRO™ members area is open
      Gerado por scripts/emails.py: edite lá e rode de novo. -->
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Your VESPRO™ wallpapers are ready to download</title>
+<title>Your VESPRO™ members area is open</title>
 </head>
 <body style="margin:0;padding:0;background:#e9e6e0;">
-  <div style="display:none;max-height:0;overflow:hidden;">Your paintings are one click away. Download links inside.</div>
+  <div style="display:none;max-height:0;overflow:hidden;">Everything you bought is inside, ready to download.</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9e6e0;padding:16px 12px 40px;">
     <tr><td align="center">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#060a10;border-radius:16px;overflow:hidden;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;">
@@ -27,7 +27,7 @@
           <h1 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:32px;line-height:1.15;color:#ffffff;">Hi{% if event.FirstName %}, {{ event.FirstName }}{% endif %}!</h1>
         </td></tr>
         <tr><td align="center" style="padding:14px 44px 6px;">
-          <p style="margin:0;font-size:15px;line-height:1.6;color:#d9d9d9;">Thank you for your order. Your wallpapers are ready: each button opens a Google Drive folder with the files in full resolution.</p>
+          <p style="margin:0;font-size:15px;line-height:1.6;color:#d9d9d9;">Thank you for your order. Your members area is open, with a download button on every painting. Come back anytime and sign in with this email address, no password needed.</p>
         </td></tr>
         <tr><td align="center" style="padding:14px 32px 0;">
           <p style="margin:0;font-size:12px;letter-spacing:1px;color:#d9b878;">Instant delivery · Full resolution · Yours to keep</p>
@@ -40,8 +40,8 @@
                 <td width="136" valign="top"><a href="{{ item.DownloadLink }}"><img src="{{ item.ImageURL }}" width="136" alt="" style="display:block;width:136px;height:auto;border:0;border-radius:8px;" /></a></td>
                 <td valign="top" style="padding-left:16px;">
                   <p style="margin:0 0 4px;font-size:15px;line-height:1.35;color:#ffffff;font-weight:600;">{{ item.ProductName }}</p>
-                  <p style="margin:0 0 8px;font-size:12px;line-height:1.5;color:#a6a6a6;">Full-resolution files in a Google Drive folder</p>
-                  {% if item.Price %}<p style="margin:0 0 10px;font-size:14px;color:#ffffff;">{{ item.Price }}</p>{% endif %}<a href="{{ item.DownloadLink }}" style="display:inline-block;padding:9px 16px;border-radius:999px;background:#d9b878;color:#060a10;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;">Download</a>
+                  <p style="margin:0 0 8px;font-size:12px;line-height:1.5;color:#a6a6a6;">A download button on every painting</p>
+                  {% if item.Price %}<p style="margin:0 0 10px;font-size:14px;color:#ffffff;">{{ item.Price }}</p>{% endif %}<a href="{{ item.DownloadLink }}" style="display:inline-block;padding:9px 16px;border-radius:999px;background:#d9b878;color:#060a10;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;">Open and download</a>
                 </td>
               </tr></table>
             </td></tr>
@@ -56,7 +56,7 @@
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
               <tr><td style="padding:5px 0;font-size:13px;color:#a6a6a6;font-weight:400;">Order number</td><td align="right" style="padding:5px 0;font-size:13px;color:#d9d9d9;font-weight:400;">{{ event.OrderNumber }}</td></tr>
               <tr><td style="padding:5px 0;font-size:13px;color:#a6a6a6;font-weight:400;">Order date</td><td align="right" style="padding:5px 0;font-size:13px;color:#d9d9d9;font-weight:400;">{{ event.OrderDate }}</td></tr>
-              <tr><td style="padding:5px 0;font-size:13px;color:#a6a6a6;font-weight:400;">Delivery</td><td align="right" style="padding:5px 0;font-size:13px;color:#d9d9d9;font-weight:400;">Instant digital download</td></tr>
+              <tr><td style="padding:5px 0;font-size:13px;color:#a6a6a6;font-weight:400;">Delivery</td><td align="right" style="padding:5px 0;font-size:13px;color:#d9d9d9;font-weight:400;">Instant, in your members area</td></tr>
           </table>
         </td></tr>
         <tr><td style="padding:16px 32px 0;"><div style="border-top:1px solid #1d2530;font-size:0;line-height:0;">&nbsp;</div></td></tr>
@@ -75,7 +75,7 @@
         <tr><td style="padding:8px 32px 0;">
           <p style="margin:0 0 6px;font-size:13px;line-height:1.55;color:#d9d9d9;"><b style="color:#fff;">Mac:</b> System Settings, Wallpaper, Add Photo, then pick the painting.</p>
           <p style="margin:0 0 6px;font-size:13px;line-height:1.55;color:#d9d9d9;"><b style="color:#fff;">Windows:</b> right-click the file and choose Set as desktop background.</p>
-          <p style="margin:0;font-size:13px;line-height:1.55;color:#d9d9d9;"><b style="color:#fff;">iPhone:</b> open the Phone folder when there is one, save the image to Photos, then Share, Use as Wallpaper.</p>
+          <p style="margin:0;font-size:13px;line-height:1.55;color:#d9d9d9;"><b style="color:#fff;">iPhone:</b> open your members area, tap the painting, hold it and Save to Photos, then Share, Use as Wallpaper.</p>
         </td></tr>
         {% if event.Recommendations %}
         <tr><td style="padding:26px 32px 0;"><div style="border-top:1px solid #1d2530;font-size:0;line-height:0;">&nbsp;</div></td></tr>
@@ -105,7 +105,7 @@
         </td></tr>
         <tr><td style="padding:0 32px;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-            <tr><td width="50%" style="padding:7px 0;"><a href="https://www.vesprowallpapers.com/get-my-links" style="font-size:13px;color:#ffffff;text-decoration:none;">My downloads</a></td><td width="50%" style="padding:7px 0;"><a href="https://www.vesprowallpapers.com/refunds" style="font-size:13px;color:#ffffff;text-decoration:none;">14-day guarantee</a></td></tr>
+            <tr><td width="50%" style="padding:7px 0;"><a href="https://www.vesprowallpapers.com/members" style="font-size:13px;color:#ffffff;text-decoration:none;">Members area</a></td><td width="50%" style="padding:7px 0;"><a href="https://www.vesprowallpapers.com/refunds" style="font-size:13px;color:#ffffff;text-decoration:none;">14-day guarantee</a></td></tr>
             <tr><td width="50%" style="padding:7px 0;"><a href="https://www.vesprowallpapers.com/license" style="font-size:13px;color:#ffffff;text-decoration:none;">License</a></td><td width="50%" style="padding:7px 0;"><a href="mailto:support@vesprowallpapers.com" style="font-size:13px;color:#ffffff;text-decoration:none;">Contact us</a></td></tr>
           </table>
         </td></tr>
@@ -113,7 +113,7 @@
         <tr><td align="center" style="padding:22px 32px 34px;">
           <div style="font-family:Georgia,'Times New Roman',serif;font-size:18px;letter-spacing:7px;color:#ffffff;padding-bottom:12px;">VESPRO</div>
           <p style="margin:0 0 16px;font-size:12px;line-height:1.6;"><a href="https://www.vesprowallpapers.com/wallpapers" style="color:#d9d9d9;text-decoration:none;">Collections</a> &nbsp;·&nbsp; <a href="https://www.vesprowallpapers.com/collections/complete" style="color:#d9d9d9;text-decoration:none;">Editions</a> &nbsp;·&nbsp; <a href="https://www.vesprowallpapers.com/free-4k-wallpapers" style="color:#d9d9d9;text-decoration:none;">Free wallpapers</a> &nbsp;·&nbsp; <a href="https://www.instagram.com/vesprowallpapers.co/" style="color:#d9d9d9;text-decoration:none;">Instagram</a></p>
-          <p style="margin:0 0 6px;font-size:12px;line-height:1.6;color:#8a8f96;">Personal use license. Lost this email? Get your links again at <a href="https://www.vesprowallpapers.com/get-my-links" style="color:#d9b878;">vesprowallpapers.com/get-my-links</a></p>
+          <p style="margin:0 0 6px;font-size:12px;line-height:1.6;color:#8a8f96;">Personal use license. Lost this email? Open your members area with this address at <a href="https://www.vesprowallpapers.com/members" style="color:#d9b878;">vesprowallpapers.com/members</a></p>
           <p style="margin:0 0 6px;font-size:12px;line-height:1.6;color:#8a8f96;">Questions? Reply to this email or write to <a href="mailto:support@vesprowallpapers.com" style="color:#d9b878;">support@vesprowallpapers.com</a></p>
           <p style="margin:0;font-size:11px;line-height:1.6;color:#5f646b;">© VESPRO™ &nbsp;·&nbsp; {% unsubscribe 'Unsubscribe' %}</p>
         </td></tr>

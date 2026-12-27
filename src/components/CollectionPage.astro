@@ -1,0 +1,91 @@
+---
+// Página de produto de uma coleção, igual para as 9 (o VESPRO™ Editions tem página de vendas própria, complete.astro):
+// galeria e painel de compra, obras da coleção (até 24, para manter a curiosidade) e perguntas.
+// Usada em /collections/<chave> e em /wallpapers/<tema>, que mantém o endereço e o SEO do tema (page e jsonLd vêm de lá).
+// O slot recebe o que for só daquela página e aparece depois das perguntas.
+import Base from '../layouts/Base.astro';
+import WallGrid from './WallGrid.astro';
+import Gallery from './Gallery.astro';
+import ProductPanel from './ProductPanel.astro';
+import { PRODUCTS } from '../../api/_lib/products.js';
+import { byCollection, preview, EDITIONS_LABEL, countLabel } from '../data/wallpapers';
+import type { PageMeta } from '../data/pages';
+import { metaDescription } from '../config';
+import { productLd } from '../data/schema';
+
+// theme: nome do tema quando a coleção mora em /wallpapers/<tema>; entra no h1 para a página não perder a busca ("ocean wallpapers")
+interface Props { pack: string; theme?: string; page?: PageMeta; jsonLd?: Record<string, unknown>[]; }
+const { pack, theme, page: seo, jsonLd } = Astro.props;
+const p = PRODUCTS[pack];
+const items = byCollection(pack);
+const count = countLabel(items.length);
+const shown = items.slice(0, 24);
+// Versão de celular só das obras marcadas em devices no catálogo.
+const phone = items.filter((w) => w.devices.includes('iphone'));
+const gallery = items.slice(0, 10).map((w, i) => ({ src: preview(w), thumb: preview(w, 400), alt: `${w.title}, ${p.collection} oil painting wallpaper ${i + 1}` }));
+const page = seo ?? {
+  path: p.page,
+  title: `${p.name.replace(/ /g, ' ')}: ${count} Oil Painting Wallpapers in 4K | VESPRO™`.replace('VESPRO™ ', ''),
+  description: metaDescription(`${p.blurb} ${count} impasto oil painting wallpapers for desktop and laptop.`, 'One-time payment, instant download.'),
+  keyword: `${p.collection.toLowerCase()} wallpapers`,
+  indexable: true,
+  priority: 0.8,
+};
+// Product da coleção (preço, estoque e reembolso de 14 dias), junto com o que a página do tema já manda.
+const ld = [...(jsonLd ?? []), productLd(pack, { images: items, description: `${p.blurb} ${count} impasto oil painting wallpapers for desktop and laptop. One-time payment, instant download.` })];
+const faq = [
+  { q: `What is in ${p.name.replace(/ /g, ' ')}?`, a: `${count} oil painting wallpapers in 4K (3840 × 2160), ready to download in your members area right after checkout.` },
+  { q: 'Is it a one-time payment?', a: 'Yes. Pay once and keep the files for life.' },
+  { q: 'Is it part of VESPRO™ Editions?', a: `Yes. VESPRO™ Editions includes this collection, every other collection and exclusive paintings, ${EDITIONS_LABEL} wallpapers in total, plus every new edition.` },
+  { q: 'What if I don\'t like them?', a: 'Email us within 14 days and we refund you in full.' },
+];
+---
+<Base page={page} pageType="collection" image={preview(items[0])} jsonLd={ld}>
+  <section class="section pdp">
+    <div class="wrap pdp__grid">
+      <Gallery items={gallery} note="Previews are watermarked and downscaled. Your download is full resolution, without watermark." />
+      <ProductPanel eyebrow={`VESPRO™ Collection · ${count} wallpapers`} pack={pack} packCount={items.length} back={p.page} sub={p.blurb}>
+        <h1 slot="title">{p.collection} <em class="serif" style="white-space:nowrap">{p.edition}</em>{theme && ' '}{theme && <small class="pdp__kw">{theme} wallpapers in oil paint</small>}</h1>
+        <div class="pdp__acc">
+          <details open><summary>What you get</summary>
+            <p>{count} impasto oil painting wallpapers in 4K, 3840 × 2160 (16:9), for Windows PCs, MacBook, iMac and external monitors. They open in your members area right after checkout, with a download button on each one.{phone.length > 0 && ` Also includes a vertical phone version of ${phone.map((w) => w.title).join(', ')}.`}</p></details>
+          <details><summary>License</summary>
+            <p>Personal use on your own devices. No reselling or sharing. <a href="/license">Read the license</a>.</p></details>
+          <details><summary>Guarantee</summary>
+            <p>Not in love with them? Email us within 14 days and we refund you in full. <a href="/refunds">Refund policy</a>.</p></details>
+        </div>
+      </ProductPanel>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <p class="eyebrow">Inside the collection</p>
+      <h2>Every painting in <em class="serif">{p.collection}</em></h2>
+      <WallGrid items={shown} />
+      {items.length > shown.length && (
+        <p class="center col-more">{countLabel(items.length - shown.length)} more paintings inside the collection</p>
+      )}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap faqw">
+      <h2 class="center">Questions</h2>
+      {faq.map((f) => (<details class="faqi"><summary>{f.q}</summary><p>{f.a}</p></details>))}
+    </div>
+  </section>
+
+  <slot />
+</Base>
+
+<style>
+  .pdp__kw { display: block; margin-top: 8px; font: 500 1rem/1.4 var(--sans); letter-spacing: 0; color: var(--soft); }
+  .col-more { color: var(--gold); margin-top: 22px; font-weight: 500; }
+  .faqw { max-width: 780px; }
+  .faqi { border-radius: 14px; margin-bottom: 10px; background: rgba(11,17,24,.6); box-shadow: inset 0 0 0 1px var(--line); }
+  .faqi[open] { box-shadow: inset 0 0 0 1px rgba(217,184,120,.5); }
+  .faqi summary { cursor: pointer; font-weight: 600; list-style: none; padding: 18px 22px; min-height: 56px; display: flex; align-items: center; }
+  .faqi summary::-webkit-details-marker { display: none; }
+  .faqi p { margin: 0; padding: 0 22px 18px; }
+</style>

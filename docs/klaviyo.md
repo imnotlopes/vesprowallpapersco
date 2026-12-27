@@ -3,7 +3,7 @@
 O site **não manda e-mail sozinho**. Ele registra eventos no Klaviyo, e cada evento dispara um fluxo
 (Flow) que você monta uma vez lá dentro. Os links de download vêm junto com o evento.
 
-A página de obrigado também mostra os links na hora, então quem compra recebe mesmo se um fluxo falhar.
+Depois de pagar, a página de obrigado leva direto para a área de membros, então quem compra recebe mesmo se um fluxo falhar.
 
 ## Estado atual (configurado pelo conector do Klaviyo em out/2026)
 
@@ -50,15 +50,15 @@ do Stripe, ou peça o pack grátis com seu e-mail, antes de montar o fluxo.
   screen are you dressing up: Mac, Windows PC or iPhone? Just reply and we'll send picks that fit it."
 
 ### B) Entrega do pedido: trigger `Placed Order`
-- E-mail imediato. Assunto: **Your VESPRO™ wallpapers are ready to download**
+- E-mail imediato. Assunto: **Your VESPRO™ members area is open**
 - Num bloco de texto/HTML:
   ```
   {% for item in event.Items %}
     <p><b>{{ item.ProductName }}</b><br>
-    <a href="{{ item.DownloadLink }}">Download</a></p>
+    <a href="{{ item.DownloadLink }}">Open and download</a></p>
   {% endfor %}
   ```
-- Rodapé: "Personal use license. Lost this email? Get your links again at vesprowallpapers.com/get-my-links".
+- Rodapé: "Personal use license. Lost this email? Open your members area with this address at vesprowallpapers.com/members".
 - Peça ao Klaviyo para marcar este e-mail como **transactional** (nas configurações do e-mail do fluxo).
   Assim ele chega mesmo para quem se descadastrou das novidades.
 
@@ -66,6 +66,7 @@ do Stripe, ou peça o pack grátis com seu e-mail, antes de montar o fluxo.
 - Igual ao B (mesmo laço `event.Items`), assunto **Your VESPRO™ download links**. Também transacional.
 
 ### D) Carrinho abandonado: trigger `Started Checkout`
+- Fluxo `Y9iT2g`, ativo desde 04/11/2026 (modelos `docs/emails/cart-*.html`), no gatilho `R5w8UY` de origem API. O e-mail 2 pula quem já tinha o Editions no carrinho. O passo a passo abaixo é a versão original.
 - **Flow filter**: "Placed Order zero times since starting this flow".
 - Espera de **1 hora** → e-mail 1: "Your wallpapers are still waiting"
   - Itens: `{% for item in event.Items %}{{ item.ProductName }}{% endfor %}`

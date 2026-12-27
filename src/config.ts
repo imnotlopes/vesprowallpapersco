@@ -15,6 +15,17 @@ export const SITE = {
   clarityId: 'yyby7xt2qu',
 };
 
+// Meta description sem cortar palavra no meio (o Google mostra cerca de 155 a 160 caracteres).
+// Se o texto principal mais o complemento não couber, fica só o principal, cortado na última palavra inteira.
+export function metaDescription(main: string, extra = '', max = 158): string {
+  const full = extra ? `${main} ${extra}` : main;
+  if (full.length <= max) return full;
+  if (main.length <= max) return main;
+  const cut = main.slice(0, max + 1);
+  const end = cut.lastIndexOf(' ');
+  return cut.slice(0, end > 0 ? end : max).replace(/[\s,;:·-]+$/, '');
+}
+
 // Menu do topo no padrão de loja global: "Wallpapers" abre o menu grande (coleções + telas); os demais são links.
 export const NAV = [
   { href: '/wallpapers', label: 'Wallpapers', mega: true },
@@ -50,7 +61,7 @@ export const FOOTER = [
     title: 'Useful links',
     links: [
       { href: '/contact', label: 'Contact' },
-      { href: '/get-my-links', label: 'My downloads' },
+      { href: '/members', label: 'Members area' },
       { href: '/refunds', label: '14-day guarantee' },
       { href: '/shipping', label: 'Delivery' },
       { href: '/license', label: 'License' },

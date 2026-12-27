@@ -8,6 +8,7 @@ import Cart from '../components/Cart.astro';
 import { SITE } from '../config';
 import type { PageMeta } from '../data/pages';
 import { WALLPAPERS, preview } from '../data/wallpapers';
+import { ORG_ID, WEBSITE_ID } from '../data/schema';
 
 interface Props {
   page: PageMeta;
@@ -15,17 +16,23 @@ interface Props {
   pageType?: string;          // vai para o Clarity e para os eventos do funil (home, hub, catalog, legal…)
   jsonLd?: Record<string, unknown>[];
   footerNote?: string;
+  protect?: boolean;          // bloqueio do botão direito e do arrastar (fora na área do cliente, onde as artes são dele)
   floaters?: boolean;         // telas flutuantes nas margens (public/js/floaters.js)
   preload?: { srcset: string; sizes: string };   // imagem principal da página (LCP): começa a baixar antes do resto
 }
-const { page, image = SITE.ogImage, pageType = 'page', jsonLd = [], footerNote, floaters = true, preload } = Astro.props;
+const { page, image = SITE.ogImage, pageType = 'page', jsonLd = [], footerNote, floaters = true, protect = true, preload } = Astro.props;
 const floatImgs = floaters ? JSON.stringify(WALLPAPERS.map((w) => preview(w, 400))) : '';
 const canonical = new URL(page.path, SITE.url).href.replace(/\/$/, page.path === '/' ? '/' : '');
 const ogImage = new URL(image, SITE.url).href;
 const FONTS = 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap';
 const ld = [
-  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url, logo: new URL('/img/brand/icon-512.png', SITE.url).href, email: SITE.email, sameAs: [SITE.instagram.url, SITE.tiktok.url, SITE.facebook.url].filter(Boolean) },
-  ...(page.path === '/' ? [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url }] : []),
+  // @id liga a organização ao site e aos produtos (seller); alternateName separa a marca de "Vespro" (Monteverdi)
+  { '@context': 'https://schema.org', '@type': 'Organization', '@id': ORG_ID, name: SITE.name, alternateName: ['VESPRO Wallpapers', 'vesprowallpapers'], url: SITE.url,
+    description: 'Impasto oil painting wallpapers in 4K for desktop, laptop and phone, sold as instant digital downloads.',
+    logo: new URL('/img/brand/icon-512.png', SITE.url).href, email: SITE.email,
+    contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: SITE.email },
+    sameAs: [SITE.instagram.url, SITE.tiktok.url, SITE.facebook.url].filter(Boolean) },
+  ...(page.path === '/' ? [{ '@context': 'https://schema.org', '@type': 'WebSite', '@id': WEBSITE_ID, name: SITE.name, alternateName: 'VESPRO Wallpapers', url: SITE.url, inLanguage: SITE.locale, publisher: { '@id': ORG_ID } }] : []),
   ...jsonLd,
 ];
 ---
@@ -53,7 +60,7 @@ const ld = [
       window.clarity('set', 'page_type', pageType);
       later.push('https://www.clarity.ms/tag/' + clarityId);
     }
-    var loadLater = function () { setTimeout(function () { later.forEach(function (src) { var s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); }); }, 1500); };
+    var loadLater = function () { setTimeout(function () { later.forEach(function (src) { var s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); }); }, pageType === 'thanks' ? 0 : 1500); };
     if (document.readyState === 'complete') loadLater(); else window.addEventListener('load', loadLater);
   </script>
   <title>{page.title}</title>
@@ -88,7 +95,7 @@ const ld = [
   <script is:inline src="/js/track.js" defer></script>
   <script is:inline src="/js/cart.js" defer></script>
   <script is:inline src="/js/nav.js" defer></script>
-  <script is:inline src="/js/protect.js" defer></script>
+  {protect && <script is:inline src="/js/protect.js" defer></script>}
   {floaters && <script is:inline src="/js/floaters.js" defer></script>}
   <script>
     // Vercel Analytics. O componente <Analytics /> enviaria "/pagina.html" (build.format 'file'); assim vale o endereço real.

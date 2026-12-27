@@ -6,7 +6,8 @@ import WallGrid from './WallGrid.astro';
 import type { PageMeta } from '../data/pages';
 import { PAGES } from '../data/pages';
 import type { Wallpaper } from '../data/wallpapers';
-import { THEMES, themeIndexable } from '../data/wallpapers';
+import { THEMES, themeIndexable, EDITIONS_LABEL } from '../data/wallpapers';
+import { PRODUCTS, formatPrice } from '../../api/_lib/products.js';
 
 interface Props {
   page: PageMeta;
@@ -17,9 +18,12 @@ interface Props {
   previews?: string[];
   phone?: boolean;
   faq?: { q: string; a: string }[];
+  sell?: boolean;   // faixa de preço antes da galeria (a galeria parecia grátis até clicar numa obra)
 }
-const { page, eyebrow, h1, lead, items, previews = [], phone = false, faq = [] } = Astro.props;
-const related = ['oil', 'macbook', 'desktop', 'iphone', 'ultrawide', 'free'].map((k) => PAGES[k]).filter((p) => p.path !== page.path);
+const { page, eyebrow, h1, lead, items, previews = [], phone = false, faq = [], sell = true } = Astro.props;
+const packFrom = formatPrice(Math.min(...Object.values(PRODUCTS).filter((p) => p.kind === 'pack').map((p) => p.price)));
+const editionsPrice = formatPrice(PRODUCTS.complete.price);
+const related = ['oil', 'macbook', 'desktop', 'iphone', 'ultrawide', 'free'].map((k) => PAGES[k]).filter((p) => p.path !== page.path && p.indexable);   // páginas ainda sem catálogo (noindex) ficam fora
 const themes = Object.values(THEMES).filter((t) => themeIndexable(t.key));
 const ogImage = items?.length ? `/img/w/${items[0].slug}.webp?v=lg1` : previews[0];
 ---
@@ -31,6 +35,18 @@ const ogImage = items?.length ? `/img/w/${items[0].slug}.webp?v=lg1` : previews[
       <p class="lead">{lead}</p>
     </div>
   </section>
+
+  {sell && (
+    <section class="wrap hubsell-wrap">
+      <div class="hubsell">
+        <p>The paintings below are watermarked previews. The full 4K files come in our collections, <b>from {packFrom}</b> each, or all {EDITIONS_LABEL} in <a href="/collections/complete">VESPRO™ Editions</a> for <b>{editionsPrice}</b>.</p>
+        <div class="hubsell__btns">
+          <a class="btn" href="/wallpapers">See the collections</a>
+          <a class="btn btn--ghost" href="/free-4k-wallpapers">Get 12 free</a>
+        </div>
+      </div>
+    </section>
+  )}
 
   {Astro.slots.has('top') && <section class="wrap" style="margin-bottom:56px"><slot name="top" /></section>}
 
@@ -70,6 +86,12 @@ const ogImage = items?.length ? `/img/w/${items[0].slug}.webp?v=lg1` : previews[
 
 <style>
   .prose { max-width: 780px; }
+  .hubsell-wrap { margin-bottom: 40px; }
+  .hubsell { max-width: 780px; margin-inline: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 24px;
+    padding: 18px 22px; border-radius: var(--radius); background: rgba(11, 17, 24, 0.66); box-shadow: inset 0 0 0 1px rgba(217, 184, 120, 0.35); text-align: center; }
+  .hubsell p { margin: 0; flex: 1 1 320px; color: var(--soft); }
+  .hubsell b { color: var(--fg); }
+  .hubsell__btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   .prose :global(h2) { font-size: clamp(1.5rem, 3vw, 2rem); margin-top: 1.6em; }
   .prose :global(li) { color: var(--soft); margin-bottom: .4em; }
   .faq { border-radius: 12px; margin-bottom: 10px; background: rgba(11,17,24,.6); box-shadow: inset 0 0 0 1px var(--line); }

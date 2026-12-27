@@ -23,9 +23,9 @@ export function recommendations(owned = [], { upgradeFrom, paidCents = 0 } = {})
   const editions = upgradeFrom
     ? { ...productCard('complete'), Price: formatPrice(upgradePrice(paidCents)), WasPrice: formatPrice(ed.price),
         Note: 'Upgrade price: what you just paid counts', CTA: 'Upgrade',
-        URL: `${SITE}/api/checkout?upgrade=${encodeURIComponent(upgradeFrom)}&back=thank-you` }
+        URL: `${SITE}/api/checkout?upgrade=${encodeURIComponent(upgradeFrom)}&back=members` }
     : { ...productCard('complete'), Price: formatPrice(ed.price), Note: 'Every collection, plus every new release', CTA: 'Get it all' };
   const packs = SUGGEST.filter((k) => !owned.includes(k)).slice(0, 2)
-    .map((k) => ({ ...productCard(k), Price: formatPrice(PRODUCTS[k].price), Note: PRODUCTS[k].hd ? 'HD wallpapers' : '4K wallpapers', CTA: 'See collection' }));
+    .map((k) => ({ ...productCard(k), Price: formatPrice(PRODUCTS[k].price), Note: '4K wallpapers', CTA: 'See collection' }));
   return [editions, ...packs];
 }

@@ -14,7 +14,7 @@ const mosaic = (items: typeof WALLPAPERS) => items.slice(0, 4);
 <div class="packs">
   <article class="pk pk--feat">
     <a class="pk__img" href="/collections/complete" aria-label={c.name}>
-      {mosaic(WALLPAPERS.slice(6)).map((w) => <img src={preview(w, 400)} alt="" width="400" height="225" loading="lazy" decoding="async" />)}
+      {mosaic(WALLPAPERS.slice(6)).map((w) => <img src={preview(w, 400)} alt={`${w.title}, oil painting wallpaper`} width="400" height="225" loading="lazy" decoding="async" />)}
       <span class="pk__more">{EDITIONS_LABEL} wallpapers inside</span>
     </a>
     <div class="pk__row"><h3><a href="/collections/complete">{c.name}</a></h3><span class="pk__price">{formatPrice(c.price)}</span></div>
@@ -28,11 +28,11 @@ const mosaic = (items: typeof WALLPAPERS) => items.slice(0, 4);
   {packs.map(({ key, p, items }) => (
     <article class="pk">
       <a class="pk__img" href={p.page} aria-label={p.name}>
-        {mosaic(items).map((w) => <img src={preview(w, 400)} alt="" width="400" height="225" loading="lazy" decoding="async" />)}
+        {mosaic(items).map((w) => <img src={preview(w, 400)} alt={`${w.title}, oil painting wallpaper`} width="400" height="225" loading="lazy" decoding="async" />)}
         {items.length > 4 && <span class="pk__more">{countLabel(items.length - 4)} more inside</span>}
       </a>
       <div class="pk__row"><h3><a href={p.page}>{p.name}</a></h3><span class="pk__price">{formatPrice(p.price)}</span></div>
-      <p class="pk__sub">{countLabel(items.length)} oil painting wallpapers in {p.hd ? 'HD' : '4K'}</p>
+      <p class="pk__sub">{countLabel(items.length)} oil painting wallpapers in 4K</p>
       <div class="pk__btns">
         <a class="btn" href={href(key)} data-checkout data-track="ClickBuy" data-track-value={(p.price / 100).toFixed(2)} data-track-name={p.name}>Buy →</a>
         <button type="button" class="btn btn--ghost" data-add-to-cart={key}>+ Cart</button>
@@ -42,7 +42,7 @@ const mosaic = (items: typeof WALLPAPERS) => items.slice(0, 4);
 
   <article class="pk">
     <a class="pk__img" href="/free-4k-wallpapers" aria-label={FREE_PACK.name}>
-      {mosaic(FREE_ITEMS).map((w) => <img src={preview(w, 400)} alt="" width="400" height="225" loading="lazy" decoding="async" />)}
+      {mosaic(FREE_ITEMS).map((w) => <img src={preview(w, 400)} alt={`${w.title}, oil painting wallpaper`} width="400" height="225" loading="lazy" decoding="async" />)}
       <span class="pk__more">{FREE_ITEMS.length - 4} more inside</span>
     </a>
     <div class="pk__row"><h3><a href="/free-4k-wallpapers">{BRAND} {FREE_PACK.collection}</a></h3><span class="pk__price">$0.00</span></div>

@@ -66,7 +66,7 @@ You may use these wallpapers on your own devices: computers, laptops, monitors, 
 You may not resell, share, redistribute or use them in products, stores, apps or marketing.
 For a commercial license, write to support@vesprowallpapers.com.
 
-Lost your link? Get it again at https://www.vesprowallpapers.com/get-my-links
+Lost your link? Open your members area at https://www.vesprowallpapers.com/members
 """
 def license_in(d):
     os.makedirs(d, exist_ok=True)

@@ -38,7 +38,7 @@ p { margin: 0 0 1em; color: var(--soft); }
 .wrap { width: min(var(--wrap), 100% - 32px); margin-inline: auto; }
 .section { padding: 72px 0; }
 .eyebrow { font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 600; color: var(--gold); margin-bottom: 12px; }
-.lead { font-size: 1.15rem; color: var(--soft); max-width: 640px; }
+.lead { font-size: 1.15rem; color: var(--soft); max-width: 640px; text-wrap: balance; }
 .muted { color: var(--muted); }
 .center { text-align: center; }
 .center .lead { margin-inline: auto; }
@@ -49,7 +49,16 @@ p { margin: 0 0 1em; color: var(--soft); }
   background: var(--gold) url(/img/tex/impasto-shade-soft.webp) 0 0/240px; background-blend-mode: soft-light; color: var(--bg);
   border: 0; cursor: pointer; font-family: inherit; transition: transform 0.15s ease;
 }
+.btn:not(.btn--ghost) { -webkit-mask-box-image: url(/img/tex/mask-stroke.png) 40 60 40 60 / 3px 6px stretch; }   /* borda de pincelada, como nas landings */
 .btn:hover { transform: scale(1.02); }
+.btn:active { transform: scale(.98); }
+/* títulos com relevo de tinta (landings) */
+main h1, main h2 { background: url(/img/tex/impasto-shade-soft.webp) 0 0/360px, var(--fg); background-blend-mode: soft-light; -webkit-background-clip: text; background-clip: text;
+  color: transparent; padding-bottom: .08em; }
+/* cartões e perguntas: película de tinta por cima do fundo */
+.painted { position: relative; isolation: isolate; }
+.painted::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: url(/img/tex/impasto-shade.webp) 0 0/520px; mix-blend-mode: soft-light; opacity: .5; }
 .btn--ghost { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
 
 .grid { display: grid; gap: 16px; }
@@ -76,10 +85,8 @@ main > :not(.flt) { position: relative; z-index: 1; }
 .flt__item img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 12px;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 25px 50px -12px rgba(0, 0, 0, 0.6); }
 @keyframes float-drift {
-  0%, 100% { transform: rotate(var(--rot, 0deg)) translate3d(0, 0, 0); }
-  25% { transform: rotate(calc(var(--rot, 0deg) + 3deg)) translate3d(14px, -26px, 0); }
-  50% { transform: rotate(var(--rot, 0deg)) translate3d(0, -38px, 0); }
-  75% { transform: rotate(calc(var(--rot, 0deg) - 3deg)) translate3d(-14px, -18px, 0); }
+  0%, 100% { transform: translate3d(0, 0, 0); }   /* sempre retas: sobem e descem sem inclinar */
+  50% { transform: translate3d(0, -30px, 0); }
 }
 @media (prefers-reduced-motion: reduce) { .flt__item { animation: none; } }
 

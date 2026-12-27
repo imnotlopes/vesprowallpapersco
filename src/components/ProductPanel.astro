@@ -6,13 +6,13 @@
 import { PRODUCTS, OFFERS, formatPrice } from '../../api/_lib/products.js';
 import { EDITIONS_LABEL, countLabel } from '../data/wallpapers';
 import PayBadges from './PayBadges.astro';
+import AreaNote from './AreaNote.astro';
 interface Props { eyebrow: string; pack?: string | null; packCount?: number; back: string; sub?: string; }
 const { eyebrow, pack, packCount = 0, back, sub } = Astro.props;
 const p = pack ? PRODUCTS[pack] : null;
 const c = PRODUCTS.complete;
 const bump = Math.min(OFFERS.bumpPrice, c.price);
 const backQ = `back=${encodeURIComponent(back.replace(/^\//, ''))}`;
-const res = p?.hd ? 'HD' : '4K';
 const opts = p
   ? [
       { id: 'pack', price: p.price, href: `/api/checkout?product=${pack}&${backQ}`, cart: pack, name: p.name },
@@ -21,7 +21,7 @@ const opts = p
   : [{ id: 'complete', price: c.price, href: `/api/checkout?product=complete&${backQ}`, cart: 'complete', name: c.name }];
 const first = opts[0];
 const checks = p
-  ? [`${countLabel(packCount)} wallpapers in ${res}`, 'One-time payment, instant download', '14-day money-back guarantee']
+  ? [`${countLabel(packCount)} wallpapers in 4K`, 'One-time payment, instant download', '14-day money-back guarantee']
   : [`${EDITIONS_LABEL} wallpapers in 4K`, 'Every new edition included', '14-day money-back guarantee'];
 ---
 <div class="pp" data-pp>
@@ -77,6 +77,7 @@ const checks = p
     </a>
     <button type="button" class="btn btn--ghost" data-add-to-cart={first.cart} data-pp-cart>Add to cart</button>
   </div>
+  <AreaNote />
   <p class="pp__fine">Secure checkout by Stripe · Personal license</p>
   <div class="pp__pay"><PayBadges center /></div>
   <slot />

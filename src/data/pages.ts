@@ -22,10 +22,10 @@ export const PAGES: Record<string, PageMeta> = {
   },
   oil: {
     path: '/oil-painting-wallpapers',
-    title: 'Oil Painting Wallpapers 4K: Impasto Art for Every Screen | VESPRO™',
+    title: 'Painting Wallpapers in 4K: Oil Painting Backgrounds | VESPRO™',
     description:
-      'Oil painting wallpapers in 4K with real impasto texture: landscapes, cities, sea, cars and more. For MacBook, PC, iPhone and ultrawide.',
-    keyword: 'painting wallpapers / oil painting wallpaper 4k',
+      'Digital oil painting wallpapers in 4K for your screen, not your wall: landscapes, cities, sea, cars and more, with real impasto texture. Instant download.',
+    keyword: 'painting wallpapers / oil painting wallpaper 4k / oil painting desktop wallpaper',
     indexable: true,
     priority: 0.9,
   },
@@ -40,19 +40,19 @@ export const PAGES: Record<string, PageMeta> = {
   },
   macbook: {
     path: '/macbook-wallpapers',
-    title: 'MacBook Wallpapers 4K: Oil Painting Desktop Art | VESPRO™',
+    title: 'Oil Painting MacBook Wallpapers in 4K, Sharp on Retina | VESPRO™',
     description:
-      'Oil painting wallpapers for MacBook Air, MacBook Pro and iMac, in 4K and 5K ratios. Sharp on Retina displays.',
-    keyword: 'macbook wallpaper 4k / mac wallpaper',
+      'Painted MacBook wallpapers for MacBook Air, MacBook Pro and iMac, delivered in 4K so every brushstroke stays sharp on Retina. Instant digital download.',
+    keyword: 'oil painting macbook wallpaper / painted mac wallpaper / macbook wallpaper 4k',
     indexable: true,
     priority: 0.8,
   },
   desktop: {
     path: '/4k-desktop-wallpapers',
-    title: '4K Desktop Wallpapers: Oil Painting Art for PC & Windows | VESPRO™',
+    title: 'Oil Painting Desktop Wallpapers in 4K for PC & Windows | VESPRO™',
     description:
-      '4K oil painting desktop wallpapers (3840×2160) for Windows PCs, laptops and monitors. Instant download.',
-    keyword: 'desktop wallpaper 4k / wallpaper 4k pc',
+      'Painted 4K desktop wallpapers (3840×2160) for Windows PCs, laptops and monitors: impasto oil painting backgrounds with real texture. Instant download.',
+    keyword: 'painting pc wallpaper / oil painting desktop wallpaper 4k / desktop wallpaper 4k',
     indexable: true,
     priority: 0.8,
   },
@@ -67,10 +67,10 @@ export const PAGES: Record<string, PageMeta> = {
   },
   free: {
     path: '/free-4k-wallpapers',
-    title: 'Free 4K Wallpapers: 12 Oil Painting Wallpapers for Desktop & Phone | VESPRO™',
+    title: 'Free Oil Painting Wallpapers: 12 in 4K for Desktop & Phone | VESPRO™',
     description:
-      'Download 12 free oil painting wallpapers in 4K for desktop and phone. Delivered to your inbox instantly.',
-    keyword: 'free 4k wallpapers / free downloadable wallpapers for desktop',
+      'Download 12 free oil painting wallpapers in 4K for desktop and phone, with real impasto texture. Delivered to your inbox instantly, no account needed.',
+    keyword: 'free oil painting wallpapers / free 4k desktop wallpapers / free downloadable wallpapers for desktop',
     indexable: true,
     priority: 0.8,
   },
@@ -85,7 +85,7 @@ export const PAGES: Record<string, PageMeta> = {
   complete: {
     path: '/collections/complete',
     title: 'VESPRO™ Editions: The Complete Collection of Oil Painting Wallpapers in 4K',
-    description: 'Every VESPRO™ oil painting wallpaper in 4K in one download, plus every new release. One-time payment, instant delivery.',
+    description: 'Every VESPRO™ oil painting wallpaper in 4K in one place, plus every new release. One-time payment, instant delivery.',
     keyword: 'wallpaper collection / 4k wallpaper collection',
     indexable: true,
     priority: 0.9,
@@ -94,14 +94,6 @@ export const PAGES: Record<string, PageMeta> = {
     path: '/thank-you',
     title: 'Thank you, your wallpapers are ready | VESPRO™',
     description: 'Your VESPRO™ wallpapers are on their way to your inbox.',
-    keyword: '',
-    indexable: false,
-    priority: 0,
-  },
-  links: {
-    path: '/get-my-links',
-    title: 'Get your download links again | VESPRO™',
-    description: 'Already bought? Enter your email and we will resend your VESPRO™ download links.',
     keyword: '',
     indexable: false,
     priority: 0,

@@ -19,7 +19,7 @@
   var order = imgs.slice();
   for (var j = order.length - 1; j > 0; j--) { var k = Math.floor(rnd() * (j + 1)), t = order[j]; order[j] = order[k]; order[k] = t; }
   var looks = order.map(function () {
-    return { w: 160 + Math.round(rnd() * 50), rot: (rnd() < 0.5 ? -1 : 1) * (5 + rnd() * 4), dx: Math.round(rnd() * 30),
+    return { w: 160 + Math.round(rnd() * 50), dx: Math.round(rnd() * 30),
       dy: Math.round(rnd() * 140 - 70), op: 0.4 + rnd() * 0.1, dur: 5.8 + rnd() * 1.6, delay: -rnd() * 5 };
   });
 
@@ -42,9 +42,9 @@
       var w = Math.round(L.w * (phone ? 0.55 : margin < 150 ? 0.8 : 1)), roomy = !phone && margin >= w * 0.75 + 16;
       var pos = roomy
         ? (side ? 'left' : 'right') + ':calc(50% + ' + (wrap / 2 + 16 + L.dx) + 'px)'   // ao lado do conteúdo
-        : (side ? 'right' : 'left') + ':' + -Math.round(w * (phone ? 0.45 : 0.4)) + 'px';   // 55 a 60% visível, o resto fora da borda
+        : (side ? 'right' : 'left') + ':' + -Math.round(phone ? w * 0.45 : Math.max(w * 0.4, w - margin + 10)) + 'px';   // no computador, só o que cabe na margem, sem encostar no conteúdo
       d.className = 'flt__item';
-      d.style.cssText = pos + ';top:' + (y + L.dy) + 'px;--w:' + w + 'px;--rot:' + L.rot.toFixed(1) + 'deg;opacity:' +
+      d.style.cssText = pos + ';top:' + (y + L.dy) + 'px;--w:' + w + 'px;opacity:' +
         (roomy ? L.op : L.op * (phone ? 0.75 : 0.9)).toFixed(2) + ';animation-duration:' + L.dur.toFixed(1) + 's;animation-delay:' + L.delay.toFixed(1) + 's';
       var im = new Image(); im.src = order[n % order.length]; im.alt = ''; im.width = 400; im.height = 225; im.loading = 'lazy'; im.decoding = 'async';
       d.appendChild(im); layer.appendChild(d);

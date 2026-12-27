@@ -6,10 +6,12 @@ import WallGrid from '../../components/WallGrid.astro';
 import BeforeAfter from '../../components/home/BeforeAfter.astro';
 import Community from '../../components/home/Community.astro';
 import PayBadges from '../../components/PayBadges.astro';
+import AreaNote from '../../components/AreaNote.astro';
 import { PAGES } from '../../data/pages';
 import { SITE } from '../../config';
 import { WALLPAPERS, byCollection, preview, showcase, EDITIONS_LABEL, countLabel } from '../../data/wallpapers';
 import { PRODUCTS, formatPrice } from '../../../api/_lib/products.js';
+import { productLd as makeProductLd } from '../../data/schema';
 
 const ed = PRODUCTS.complete;
 const price = formatPrice(ed.price);
@@ -36,32 +38,28 @@ const tiles = [
 ];
 
 const faq = [
-  { q: 'What exactly do I get?', a: `Every VESPRO™ wallpaper in full resolution, ${EDITIONS_LABEL} and growing: all ${packs.length} collections plus exclusive paintings you won't find in any collection. The files come organised in folders by collection.` },
-  { q: 'Do I get the new editions too?', a: 'Yes. Every new edition we release is added to VESPRO™ Editions at no extra cost, and you get it through the same download link.' },
+  { q: 'What exactly do I get?', a: `Every VESPRO™ wallpaper in full resolution, ${EDITIONS_LABEL} and growing: all ${packs.length} collections plus exclusive paintings you won't find in any collection. Everything is organised by collection in your members area.` },
+  { q: 'Do I get the new editions too?', a: 'Yes. Every new edition we release is added to VESPRO™ Editions at no extra cost, and it shows up in your members area.' },
   { q: 'Is it a subscription?', a: 'No. You pay once and keep the files for life.' },
-  { q: 'What resolution are the files?', a: 'Almost all are 4K (3840 × 2160). The Sporting collection is in HD (1672 × 941). They look sharp on 4K monitors, MacBook Retina screens and any 1440p or 1080p display.' },
+  { q: 'What resolution are the files?', a: 'All of them are 4K (3840 × 2160). They look sharp on 4K monitors, MacBook Retina screens and any 1440p or 1080p display.' },
   { q: 'Which devices do they work on?', a: 'Mac, Windows PCs, laptops and monitors. Ultrawide screens can crop them, and many customers also use them as a phone lock screen.' },
-  { q: 'How fast is delivery?', a: 'Instant. Your download buttons appear on the confirmation page right after checkout, and we also send the links to your email.' },
-  { q: 'What if I lose the email?', a: 'Go to My downloads, enter the email you bought with, and we send your links again.' },
+  { q: 'How fast is delivery?', a: 'Instant. Your members area opens right after checkout, with every collection and a download button on each painting. We also email you the link.' },
+  { q: 'What if I lose the email?', a: 'Open the members area and sign in with the email you bought with. Everything is still there.' },
   { q: 'What if I don\'t like them?', a: 'Email us within 14 days of purchase and we refund you in full. No questions asked.' },
   { q: 'Can I use them commercially?', a: 'The standard license covers your own devices. For products, stores or apps, ask us about a commercial license.' },
   { q: 'How do I pay?', a: 'Checkout is handled by Stripe. You can pay with major cards and, where available, Apple Pay or Google Pay. We never see your card number.' },
 ];
 
-const canonical = new URL(PAGES.complete.path, SITE.url).href;
-const productLd = {
-  '@context': 'https://schema.org', '@type': 'Product',
+const productLd = makeProductLd('complete', {
   name: 'VESPRO Editions: The Complete Collection',
   description: `${EDITIONS_LABEL} VESPRO impasto oil painting wallpapers, every collection, plus every new edition. One-time payment, instant download.`,
-  image: [featured, ...tiles.slice(0, 2).map((x) => x.w)].map((w) => new URL(preview(w), SITE.url).href),
-  brand: { '@type': 'Brand', name: 'VESPRO' },
+  images: [featured, ...tiles.slice(0, 2).map((x) => x.w)],
   sku: 'vespro-editions',
-  offers: { '@type': 'Offer', price: (ed.price / 100).toFixed(2), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: canonical },
-};
+});
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage',
   mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 ---
-<Base page={PAGES.complete} pageType="collection" image={preview(featured)} jsonLd={[productLd, faqLd]}>
+<Base page={PAGES.complete} pageType="collection" image={preview(featured)} jsonLd={[productLd, faqLd]} preload={{ srcset: `${preview(featured, 800)} 800w`, sizes: '800px' }}>
 
   <!-- Topo: no celular a imagem vem primeiro (como página de produto); no computador, texto à esquerda e mosaico à direita -->
   <section class="ed-hero">
@@ -72,8 +70,8 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage',
           <figcaption>{EDITIONS_LABEL} wallpapers · {packs.length} collections</figcaption>
         </figure>
         <ul class="ed-art__tiles" aria-label="Collections included">
-          {tiles.map((x) => (
-            <li class:list={[{ 'is-excl': x.excl }]}><img src={preview(x.w, 400)} alt="" width="400" height="225" loading="eager" decoding="async" /><span>{x.label}</span></li>
+          {tiles.map((x, i) => (
+            <li class:list={[{ 'is-excl': x.excl }]}><img src={preview(x.w, 400)} alt={`${x.w.title}, oil painting wallpaper`} width="400" height="225" loading={i < 4 ? 'eager' : 'lazy'} decoding="async" /><span>{x.label}</span></li>
           ))}
           <li class="ed-art__new"><b>+</b><span>New editions, free</span></li>
         </ul>
@@ -81,7 +79,7 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage',
       <div class="ed-hero__txt">
         <p class="eyebrow">The Complete Collection</p>
         <h1>VESPRO™ <em class="serif">Editions</em></h1>
-        <p class="lead">Every oil painting wallpaper we have ever made, in one download. Every new edition free, for life.</p>
+        <p class="lead">Every oil painting wallpaper we have ever made, in one place. Every new edition free, for life.</p>
         <div class="ed-price">
           <b>{price}</b>
           <span class="ed-price__save">Save {savePct}%</span>
@@ -91,6 +89,7 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage',
           <a class="btn ed-cta__buy" href={buy} data-checkout data-track="ClickBuy" data-track-value={(ed.price / 100).toFixed(2)} data-track-name={ed.name}>Get VESPRO™ Editions</a>
           <button type="button" class="btn btn--ghost" data-add-to-cart="complete">+ Cart</button>
         </div>
+        <AreaNote />
         <div class="ed-pay"><PayBadges /></div>
         <p class="ed-trust">One-time payment · Instant download · 14-day money-back guarantee</p>
       </div>
@@ -101,7 +100,7 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage',
   <section class="wrap ed-stats" aria-label="At a glance">
     <div><b>{EDITIONS_LABEL}</b><span>oil painting wallpapers</span></div>
     <div><b>{packs.length}</b><span>collections in one</span></div>
-    <div><b>4K</b><span>most files 3840 × 2160</span></div>
+    <div><b>4K</b><span>every file 3840 × 2160</span></div>
     <div><b>Free</b><span>future editions</span></div>
     <div><b>Once</b><span>pay one time, keep forever</span></div>
   </section>
@@ -111,21 +110,21 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage',
     <div class="wrap">
       <div class="center">
         <p class="eyebrow">What's inside</p>
-        <h2>Every collection, <em class="serif">one download</em></h2>
+        <h2>Every collection, <em class="serif">in one place</em></h2>
         <p class="lead" style="margin-inline:auto">{packs.length} collections painted in thick impasto, plus the paintings you can only get here.</p>
       </div>
       <div class="ed-cols">
         {packs.map((p) => (
           <a class="ed-col" href={p.page}>
-            <div class="ed-col__img">{p.items.slice(0, 4).map((w) => <img src={preview(w, 400)} alt="" width="400" height="225" loading="lazy" decoding="async" />)}</div>
+            <div class="ed-col__img">{p.items.slice(0, 4).map((w) => <img src={preview(w, 400)} alt={`${w.title}, oil painting wallpaper`} width="400" height="225" loading="lazy" decoding="async" />)}</div>
             <p class="ed-col__brand">VESPRO™</p>
             <h3>{p.collection}</h3>
-            <p class="ed-col__meta">{p.edition} · {countLabel(p.items.length)} wallpapers{p.hd ? ' · HD' : ''}</p>
-            <p class="ed-col__blurb">{p.blurb.replace(/ (4K|HD) wallpapers\.$/, '').replace(/, in 4K\.$/, '.')}</p>
+            <p class="ed-col__meta">{p.edition} · {countLabel(p.items.length)} wallpapers</p>
+            <p class="ed-col__blurb">{p.blurb.replace(/ 4K wallpapers\.$/, '').replace(/, in 4K\.$/, '.')}</p>
           </a>
         ))}
         <div class="ed-col ed-col--excl">
-          <div class="ed-col__img">{exclusive.slice(0, 4).map((w) => <img src={preview(w, 400)} alt="" width="400" height="225" loading="lazy" decoding="async" />)}</div>
+          <div class="ed-col__img">{exclusive.slice(0, 4).map((w) => <img src={preview(w, 400)} alt={`${w.title}, oil painting wallpaper`} width="400" height="225" loading="lazy" decoding="async" />)}</div>
           <p class="ed-col__brand">Only in VESPRO™ Editions</p>
           <h3>Exclusive paintings</h3>
           <p class="ed-col__meta">Not sold in any collection</p>
@@ -169,7 +168,7 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage',
       </div>
       <ol class="ed-steps">
         <li><b>1</b><h3>Check out once</h3><p>Pay {price} with Stripe. Card, Apple Pay or Google Pay where available.</p></li>
-        <li><b>2</b><h3>Download instantly</h3><p>Your download buttons appear right away, and the links land in your inbox too.</p></li>
+        <li><b>2</b><h3>Your members area opens</h3><p>Every collection is there, with a download button on each painting. The link goes to your email too.</p></li>
         <li><b>3</b><h3>Set it and enjoy</h3><p>Pick a painting, set it as your wallpaper and change it whenever your mood does.</p></li>
       </ol>
     </div>

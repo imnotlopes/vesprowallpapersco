@@ -1,6 +1,6 @@
 // Produtos à venda (usado pelas funções da Vercel e pelas páginas do Astro).
 // Preços em centavos de dólar. Coleções (kind 'pack') vendidas separadas; o VESPRO™ Editions leva tudo, inclusive lançamentos.
-// page = página da coleção no site (as 6 primeiras usam a página do tema; as novas têm página própria em /collections/<chave>).
+// page = endereço da página de produto da coleção (as 6 primeiras moram no endereço do tema; as novas em /collections/<chave>).
 // Os links de entrega NÃO ficam aqui: vêm da variável de ambiente DELIVERY_LINKS (ver .env.example).
 export const CURRENCY = 'usd';
 
@@ -28,8 +28,8 @@ export const PRODUCTS = {
     blurb: 'Chess, candlelit kitchens and quiet rooms in moody oil paint. 4K wallpapers.' }),
   signature: named('Signature', 'Edition 01', { price: 799, kind: 'pack', page: '/collections/signature',
     blurb: 'Riviera tennis, tigers, supercars, samurai and quiet luxury: our widest collection, in 4K.' }),
-  sporting: named('Sporting', 'Edition 01', { price: 399, kind: 'pack', theme: 'sports', page: '/collections/sporting', hd: true,
-    blurb: 'Sailing, skiing, golf, polo and fighter jets, painted in thick impasto. HD wallpapers.' }),
+  sporting: named('Sporting', 'Edition 01', { price: 399, kind: 'pack', theme: 'sports', page: '/collections/sporting',
+    blurb: 'Sailing, skiing, golf, polo and fighter jets, painted in thick impasto. 4K wallpapers.' }),
   shadows: named('Shadows', 'Edition 01', { price: 499, kind: 'pack', theme: 'noir', page: '/collections/shadows',
     blurb: 'Our paintings reworked in black and white, for dark mode and minimal setups. 4K wallpapers.' }),
 };

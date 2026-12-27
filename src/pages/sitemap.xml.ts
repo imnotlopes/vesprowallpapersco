@@ -8,9 +8,11 @@ import { PRODUCTS } from '../../api/_lib/products.js';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const abs = (p: string) => new URL(p, SITE.url).href;
-const today = new Date().toISOString().slice(0, 10);
-const url = (loc: string, priority: number, images = '') =>
-  `<url><loc>${esc(loc)}</loc><lastmod>${today}</lastmod><priority>${priority.toFixed(1)}</priority>${images}</url>`;
+// Sem lastmod e sem priority: a data do build mudava em todas as URLs a cada deploy (o Google passa a ignorar)
+// e o priority o Google não usa. Se um dia o catálogo tiver data real por obra, volta o lastmod com ela.
+// O segundo parâmetro (prioridade) fica só para não mexer nas chamadas abaixo.
+const url = (loc: string, _priority: number, images = '') =>
+  `<url><loc>${esc(loc)}</loc>${images}</url>`;
 
 export const GET: APIRoute = () => {
   const urls: string[] = [];
@@ -25,7 +27,9 @@ export const GET: APIRoute = () => {
     if (themeIndexable(t.key)) urls.push(url(abs(`/wallpapers/${t.key}`), 0.7));
   }
   for (const w of WALLPAPERS) {
-    const img = `<image:image><image:loc>${esc(abs(preview(w)))}</image:loc><image:title>${esc(`${w.title}, oil painting wallpaper`)}</image:title></image:image>`;
+    if (w.theme === 'noir') continue;   // obras noir são noindex (ver wallpaper/[slug].astro)
+    // Só image:loc: o Google descontinuou image:title e image:caption em 2022 (o título vem do alt e da página).
+    const img = `<image:image><image:loc>${esc(abs(preview(w)))}</image:loc></image:image>`;
     urls.push(url(abs(`/wallpaper/${w.slug}`), 0.6, img));
   }
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join('\n')}\n</urlset>\n`;

@@ -1,7 +1,8 @@
 ---
 import Hub from '../components/Hub.astro';
 import { PAGES } from '../data/pages';
-import { WALLPAPERS } from '../data/wallpapers';
+import { HUB_PICKS } from '../data/wallpapers';
+const items = HUB_PICKS.oil;   // seleção própria da página (ver HUB_PICKS em wallpapers.ts)
 const faq = [
   { q: 'What is an impasto wallpaper?', a: 'Impasto is an oil painting technique where paint is laid on so thickly that brushstrokes stand out from the canvas. Our wallpapers are painted in that style, so you see ridges of paint, texture and depth instead of a flat illustration.' },
   { q: 'What resolution are the oil painting wallpapers?', a: 'Desktop versions are 4K (3840 × 2160, 16:9). That is sharp on 4K monitors, MacBook Retina screens and 1440p displays, and it scales down cleanly on 1080p.' },
@@ -10,9 +11,9 @@ const faq = [
 ];
 ---
 <Hub page={PAGES.oil} eyebrow="Oil painting wallpapers"
-  h1='Oil painting wallpapers <em class="serif">in 4K</em>'
-  lead="Thick impasto brushstrokes, real texture and depth. Painted scenes made to live on your screen. For MacBook, PC and every 4K monitor."
-  items={WALLPAPERS} faq={faq}>
+  h1='Painting wallpapers <em class="serif">for your&nbsp;screen</em>'
+  lead="Digital oil painting wallpapers in 4K, made for your screen, not your wall. Thick impasto brushstrokes, real texture and depth, for MacBook, PC and every 4K monitor."
+  items={items} faq={faq}>
   <h2>Why an oil painting on your desktop</h2>
   <p>Most wallpapers are photos or flat digital art. An oil painting gives your screen something those can't: surface. Every VESPRO™ wallpaper is built with heavy, directional brushstrokes, so the light on a wave crest, a car's paintwork or a city window looks physical, as if the canvas were behind the glass.</p>
   <p>The palettes are chosen with your desktop in mind. Some paintings are bright and open, with plenty of sky for your icons; others are dark and low-key for a calm, focused setup. Browse by theme (ocean, winter, cities, cars or animals) and pick the mood you want to look at every day.</p>

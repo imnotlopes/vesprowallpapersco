@@ -2,7 +2,7 @@
 // Registra "Requested Free Pack" no Klaviyo com o link (o fluxo manda o e-mail). Só entra na lista
 // de novidades quem marcou a caixa ("marketing" true).
 import { trackEvent, subscribe, validEmail, METRICS } from './_lib/klaviyo.js';
-import { itemsFor } from './_lib/links.js';
+import { itemsFor, SITE_URL } from './_lib/links.js';
 import { FREE_PACK } from './_lib/products.js';
 import { allow, ipOf, jsonBody, MIN, DAY } from './_lib/limit.js';
 import { emailImage, recommendations } from './_lib/email-data.js';
@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     if (b.marketing === true) await subscribe({ email, source: 'Free pack' }).catch((e) => console.error(e));
     await trackEvent({
       email, metric: METRICS.free,
-      properties: { DownloadLink: item.link, Device: device, Source: source, MarketingConsent: b.marketing === true,
+      properties: { DownloadLink: `${SITE_URL}/members?free=1`, Device: device, Source: source, MarketingConsent: b.marketing === true,
         ImageURL: emailImage('free'), Recommendations: recommendations() },
       profile: { Device: device, FreePack: true },
     });

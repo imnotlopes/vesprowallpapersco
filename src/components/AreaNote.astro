@@ -1,0 +1,15 @@
+---
+// Aviso de para onde o cliente vai depois de pagar: a área de membros abre na hora. Fica perto de todo botão de compra (carrinho, coleção, obra e Editions).
+interface Props { short?: boolean; }
+const { short = false } = Astro.props;
+---
+<p class="anote">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 7.700-1.500" /></svg>
+  <span><b>Your members area opens right after payment.</b> {!short && 'Download each painting there and come back anytime with your email. No password.'}</span>
+</p>
+<style>
+  .anote { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; padding: 11px 13px; border-radius: 10px; text-align: left;
+    font-size: .8rem; line-height: 1.45; color: var(--soft); background: rgba(217, 184, 120, .07); box-shadow: inset 0 0 0 1px rgba(217, 184, 120, .3); }
+  .anote svg { flex: none; margin-top: 1px; color: var(--gold); }
+  .anote b { color: var(--fg); font-weight: 600; }
+</style>

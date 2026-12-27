@@ -1,7 +1,8 @@
 ---
 import Hub from '../components/Hub.astro';
 import { PAGES } from '../data/pages';
-import { WALLPAPERS } from '../data/wallpapers';
+import { HUB_PICKS } from '../data/wallpapers';
+const items = HUB_PICKS.desktop;   // seleção própria da página (ver HUB_PICKS em wallpapers.ts)
 const faq = [
   { q: 'What size is a 4K desktop wallpaper?', a: '4K UHD is 3840 × 2160 pixels in a 16:9 ratio, the native resolution of most 4K monitors and TVs. It also looks sharp on 1440p and 1080p screens.' },
   { q: 'How do I set a wallpaper on Windows 11?', a: 'Right-click the image and choose Set as desktop background, or go to Settings › Personalization › Background, pick Picture, browse to the file and choose Fill.' },
@@ -10,10 +11,10 @@ const faq = [
 ];
 ---
 <Hub page={PAGES.desktop} eyebrow="4K desktop wallpapers"
-  h1='4K desktop wallpapers <em class="serif">for PC & Windows</em>'
-  lead="Oil painting wallpapers at 3840 × 2160 for Windows PCs, laptops and monitors, detailed enough for a 27-inch 4K screen."
-  items={WALLPAPERS} faq={faq}>
+  h1='Oil painting desktop wallpapers <em class="serif">in&nbsp;4K</em>'
+  lead="Painted wallpapers at 3840 × 2160 for Windows PCs, laptops and monitors, detailed enough for a 27-inch 4K screen."
+  items={items} faq={faq}>
   <h2>A painted desktop for your PC</h2>
   <p>A 4K monitor shows every flaw in a low-quality wallpaper. These are painted in heavy impasto and exported at full 4K, so the brushwork reads clearly from your chair and still rewards a closer look.</p>
-  <p>Gaming setups and work desks call for different moods: the darker paintings (sharks, night cities, still lifes) sit nicely behind RGB lighting and dark mode, while the bright skies and snowfields keep a daytime workspace feeling open.</p>
+  <p>Gaming setups and work desks call for different moods. The selection above leans dark: black and white Noir paintings, night cities and candlelit still lifes sit nicely behind RGB lighting and dark mode. Prefer a brighter, daytime workspace? The <a href="/macbook-wallpapers">MacBook selection</a> leans on open skies, sea and snowfields, and every painting works on any screen.</p>
 </Hub>

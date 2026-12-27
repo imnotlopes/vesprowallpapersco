@@ -1,6 +1,7 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [{ "source": "/get-my-links", "destination": "/members", "permanent": true }],
   "headers": [
     {
       "source": "/(.*)",

@@ -5,6 +5,7 @@
 import { PRODUCTS, OFFERS } from '../../api/_lib/products.js';
 import { WALLPAPERS, byCollection, preview, EDITIONS_LABEL, countLabel } from '../data/wallpapers';
 import PayBadges from './PayBadges.astro';
+import AreaNote from './AreaNote.astro';
 const bumpThumbs = ['tiger-swimming-turquoise-water', 'pink-tennis-court-in-the-jungle', 'japanese-castle-full-moon']
   .map((s) => WALLPAPERS.find((w) => w.slug === s)).filter(Boolean).map((w) => preview(w!, 400));
 const catalog = Object.fromEntries(Object.entries(PRODUCTS).map(([k, p]) => {
@@ -17,7 +18,7 @@ const catalog = Object.fromEntries(Object.entries(PRODUCTS).map(([k, p]) => {
   <div class="cart__overlay" data-cart-close></div>
   <aside class="cart__panel" role="dialog" aria-modal="true" aria-labelledby="cart-title" tabindex="-1">
     <header class="cart__head">
-      <h2 id="cart-title">Your cart <span data-cart-n></span></h2>
+      <p id="cart-title" class="cart__title">Your cart <span data-cart-n></span></p>
       <button type="button" class="cart__x" data-cart-close aria-label="Close cart">
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
       </button>
@@ -57,13 +58,14 @@ const catalog = Object.fromEntries(Object.entries(PRODUCTS).map(([k, p]) => {
         <input type="hidden" name="src" />
         <input type="hidden" name="back" />
         <label class="cart__email">
-          <span class="cart__sr">Email for your download links</span>
-          <input type="email" name="email" placeholder="Email for your download links" autocomplete="email" maxlength="254" />
+          <span class="cart__sr">Email for your members area</span>
+          <input type="email" name="email" placeholder="Email for your members area" autocomplete="email" maxlength="254" />
         </label>
         <label class="cart__consent"><input type="checkbox" name="consent" value="1" />
           <span>Remind me if I don't finish checkout, plus new releases.</span></label>
         <button class="btn cart__go" type="submit" data-cart-go>Checkout</button>
       </form>
+      <AreaNote short />
       <PayBadges center />
       <p class="cart__fine">Instant download · 14-day money-back guarantee</p>
     </footer>
@@ -75,7 +77,7 @@ const catalog = Object.fromEntries(Object.entries(PRODUCTS).map(([k, p]) => {
   <div class="bump__box" role="dialog" aria-modal="true" aria-labelledby="bump-title" tabindex="-1">
     <button type="button" class="bump__x" data-bump-close aria-label="Close">×</button>
     <p class="bump__eyebrow">One upgrade before you go</p>
-    <h2 id="bump-title">Get <em class="serif">everything</em> for just <span data-bump-extra></span> more</h2>
+    <p id="bump-title" class="bump__title">Get <em class="serif">everything</em> for just <span data-bump-extra></span> more</p>
     <div class="bump__imgs" aria-hidden="true">{bumpThumbs.map((t) => <img src={t} alt="" width="400" height="225" loading="lazy" decoding="async" />)}</div>
     <p class="bump__text" data-bump-text></p>
     <ul class="bump__ticks">
@@ -97,7 +99,7 @@ const catalog = Object.fromEntries(Object.entries(PRODUCTS).map(([k, p]) => {
   .cart.is-open .cart__overlay { opacity: 1; }
   .cart.is-open .cart__panel { transform: none; }
   .cart__head { display: flex; align-items: center; justify-content: space-between; padding: 16px 22px 14px; }
-  .cart__head h2 { font: 700 .9rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; margin: 0; }
+  .cart__head .cart__title { font: 700 .9rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; margin: 0; }
   .cart__x { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: none; border: 0; color: var(--fg); cursor: pointer;
     box-shadow: inset 0 0 0 1px var(--line); }
   .cart__x:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4); }
@@ -179,7 +181,7 @@ const catalog = Object.fromEntries(Object.entries(PRODUCTS).map(([k, p]) => {
     .cart__panel { top: 14px; right: 14px; bottom: 14px; width: min(520px, calc(100% - 28px)); border-radius: 20px; overflow: hidden;
       box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 40px 90px rgba(0, 0, 0, .65); transform: translateX(calc(100% + 28px)); }
     .cart__head { padding: 26px 32px 18px; }
-    .cart__head h2 { font-size: 1rem; }
+    .cart__head .cart__title { font-size: 1rem; }
     .cart__x { width: 44px; height: 44px; }
     .cart__goal { padding: 0 32px 20px; }
     .cart__goal p { font-size: .88rem; margin-bottom: 10px; }
@@ -206,7 +208,8 @@ const catalog = Object.fromEntries(Object.entries(PRODUCTS).map(([k, p]) => {
     background: #0b1118; box-shadow: 0 0 0 1px rgba(217, 184, 120, .5), 0 30px 80px rgba(0, 0, 0, .7); text-align: center; outline: none; }
   .bump__x { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: var(--muted); font-size: 1.6rem; cursor: pointer; width: 40px; height: 40px; }
   .bump__eyebrow { font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin: 0 0 8px; }
-  .bump__box h2 { font-size: clamp(1.5rem, 5vw, 1.9rem); margin: 0 0 14px; }
+  /* título do upgrade: parágrafo com cara de título (fica fora da hierarquia de H2 da página) */
+  .bump__box .bump__title { font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; font-size: clamp(1.5rem, 5vw, 1.9rem); margin: 0 0 14px; }
   .bump__imgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
   .bump__imgs img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 8px; }
   .bump__text { font-size: .92rem; margin: 0 0 10px; }

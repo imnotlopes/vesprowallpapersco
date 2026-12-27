@@ -1,0 +1,45 @@
+---
+// "A few of our favorites": mosaico no padrão da landing (deitada, em pé, deitada, deitada por coluna).
+// As em pé são recortes da mesma prévia. Cada arte leva para a página dela.
+import { WALLPAPERS, preview, EDITIONS_LABEL } from '../../data/wallpapers';
+const COLS = [
+  ['superyacht-sunset', 'tiger-swimming-turquoise-water', 'havana-classic-cars', 'lake-house-golden-hour'],
+  ['snowboarder-among-the-peaks', 'shark-school-of-fish', 'pink-tennis-court-in-the-jungle', 'horse-jumping-over-a-sports-car'],
+  ['baroque-church-european-street', 'japanese-castle-full-moon', 'polo-at-the-mansion', 'dog-in-the-clouds'],
+].map((c) => c.map((s) => WALLPAPERS.find((w) => w.slug === s)!).filter(Boolean));
+---
+<section class="section fav">
+  <div class="wrap">
+    <div class="center">
+      <h2>A few of our <em class="serif">favorites</em></h2>
+      <p class="lead">Here is a taste of what is inside the collections. On the site they are compressed. When you download, you get everything at full resolution.</p>
+    </div>
+    <div class="fav__grid">
+      {COLS.map((c) => (
+        <div class="fav__col">
+          {c.map((w, i) => (
+            <a class:list={['fav__a', { 'fav__a--tall': i === 1 }]} href={`/wallpaper/${w.slug}`}>
+              <img src={preview(w, 400)} srcset={`${preview(w, 400)} 400w, ${preview(w, 800)} 800w`} sizes={i === 1 ? '(max-width: 640px) 90vw, 700px' : '(max-width: 640px) 46vw, 360px'}
+                alt={`${w.title}, oil painting wallpaper`} width="800" height="450" loading="lazy" decoding="async" />
+            </a>
+          ))}
+        </div>
+      ))}
+    </div>
+    <p class="center fav__more"><a class="btn btn--ghost" href="/wallpapers" data-track="ClickBrowse">See all {EDITIONS_LABEL} wallpapers</a></p>
+  </div>
+</section>
+<style>
+  .fav__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 48px; }
+  .fav__col { display: grid; gap: 16px; align-content: start; }
+  .fav__a { display: block; border-radius: 12px; overflow: hidden; -webkit-mask-box-image: url(/img/tex/mask-card.png) 36 / 4px stretch; }
+  .fav__a img { width: 100%; aspect-ratio: 16/10; object-fit: cover; transition: transform .6s ease; }
+  .fav__a--tall img { aspect-ratio: 3/4; }
+  .fav__a:hover img { transform: scale(1.04); }
+  .fav__more { margin: 40px 0 0; }
+  @media (max-width: 640px) {
+    .fav__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 28px; }
+    .fav__col { gap: 10px; }
+    .fav__col:nth-child(3) { display: none; }
+  }
+</style>

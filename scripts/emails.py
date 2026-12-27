@@ -100,8 +100,8 @@ def items(with_price):
                 <td width="136" valign="top"><a href="{{{{ item.DownloadLink }}}}"><img src="{{{{ item.ImageURL }}}}" width="136" alt="" style="display:block;width:136px;height:auto;border:0;border-radius:8px;" /></a></td>
                 <td valign="top" style="padding-left:16px;">
                   <p style="margin:0 0 4px;font-size:15px;line-height:1.35;color:#ffffff;font-weight:600;">{{{{ item.ProductName }}}}</p>
-                  <p style="margin:0 0 8px;font-size:12px;line-height:1.5;color:{MUTED};">Full-resolution files in a Google Drive folder</p>
-                  {price}{button('{{ item.DownloadLink }}', 'Download', small=True)}
+                  <p style="margin:0 0 8px;font-size:12px;line-height:1.5;color:{MUTED};">A download button on every painting</p>
+                  {price}{button('{{ item.DownloadLink }}', 'Open and download', small=True)}
                 </td>
               </tr></table>
             </td></tr>
@@ -135,7 +135,7 @@ def setup():
     return section_title('Set it in 30 seconds') + f'''        <tr><td style="padding:8px 32px 0;">
           <p style="margin:0 0 6px;font-size:13px;line-height:1.55;color:{TEXT};"><b style="color:#fff;">Mac:</b> System Settings, Wallpaper, Add Photo, then pick the painting.</p>
           <p style="margin:0 0 6px;font-size:13px;line-height:1.55;color:{TEXT};"><b style="color:#fff;">Windows:</b> right-click the file and choose Set as desktop background.</p>
-          <p style="margin:0;font-size:13px;line-height:1.55;color:{TEXT};"><b style="color:#fff;">iPhone:</b> open the Phone folder when there is one, save the image to Photos, then Share, Use as Wallpaper.</p>
+          <p style="margin:0;font-size:13px;line-height:1.55;color:{TEXT};"><b style="color:#fff;">iPhone:</b> open your members area, tap the painting, hold it and Save to Photos, then Share, Use as Wallpaper.</p>
         </td></tr>
 '''
 
@@ -172,7 +172,7 @@ def help_grid():
         return f'<td width="50%" style="padding:7px 0;"><a href="{href}" style="font-size:13px;color:#ffffff;text-decoration:none;">{label}</a></td>'
     return divider() + section_title('Need help?', '22px 32px 6px') + f'''        <tr><td style="padding:0 32px;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-            <tr>{cell(f'{SITE}/get-my-links', 'My downloads')}{cell(f'{SITE}/refunds', '14-day guarantee')}</tr>
+            <tr>{cell(f'{SITE}/members', 'Members area')}{cell(f'{SITE}/refunds', '14-day guarantee')}</tr>
             <tr>{cell(f'{SITE}/license', 'License')}{cell('mailto:support@vesprowallpapers.com', 'Contact us')}</tr>
           </table>
         </td></tr>
@@ -204,20 +204,20 @@ TEXT_RECS = ('{% if event.Recommendations %}You might also like\n'
              '{% for r in event.Recommendations %}VESPRO™ {{ r.Collection|safe }}: {{ r.Price }} ({{ r.Note|safe }})\n{{ r.URL|safe }}\n{% endfor %}\n{% endif %}')
 TEXT_SETUP = ('Set it in 30 seconds\nMac: System Settings, Wallpaper, Add Photo, then pick the painting.\n'
               'Windows: right-click the file and choose Set as desktop background.\n'
-              'iPhone: open the Phone folder when there is one, save the image to Photos, then Share, Use as Wallpaper.\n\n')
-TEXT_FOOT = ('Need help? My downloads: ' + SITE + '/get-my-links · 14-day guarantee: ' + SITE + '/refunds\n'
+              'iPhone: open your members area, tap the painting, hold it and Save to Photos, then Share, Use as Wallpaper.\n\n')
+TEXT_FOOT = ('Need help? Members area: ' + SITE + '/members · 14-day guarantee: ' + SITE + '/refunds\n'
              'Questions? Reply to this email or write to support@vesprowallpapers.com\n\n{% unsubscribe %}')
 
 EMAILS = {
     'order-delivery': {
-        'meta': 'Klaviyo: fluxo Order delivery (gatilho Placed Order, origem API). Assunto: Your VESPRO™ wallpapers are ready to download',
-        'html': head('Your VESPRO™ wallpapers are ready to download', 'Your paintings are one click away. Download links inside.')
+        'meta': 'Klaviyo: fluxo Order delivery (gatilho Placed Order, origem API). Assunto: Your VESPRO™ members area is open',
+        'html': head('Your VESPRO™ members area is open', 'Everything you bought is inside, ready to download.')
         + topbar('Order {{ event.OrderNumber }}', '{{ event.OrderDate }}') + LOGO
-        + hero('Order confirmed', GREETING, 'Thank you for your order. Your wallpapers are ready: each button opens a Google Drive folder with the files in full resolution.')
+        + hero('Order confirmed', GREETING, 'Thank you for your order. Your members area is open, with a download button on every painting. Come back anytime and sign in with this email address, no password needed.')
         + note('Instant delivery · Full resolution · Yours to keep')
         + items(with_price=True)
         + divider() + section_title('Order details', '22px 32px 4px')
-        + rows([('Order number', '{{ event.OrderNumber }}', None), ('Order date', '{{ event.OrderDate }}', None), ('Delivery', 'Instant digital download', None)])
+        + rows([('Order number', '{{ event.OrderNumber }}', None), ('Order date', '{{ event.OrderDate }}', None), ('Delivery', 'Instant, in your members area', None)])
         + divider('16px 32px 0')
         + rows([('Subtotal', '{{ event.Subtotal }}', 'event.Subtotal'), ('Discount', '-{{ event.Discount }}', 'event.Discount'),
                 ('Tax', '{{ event.Tax }}', 'event.Tax'), ('Total paid', '{{ event.Total }}', None)], bold_last=True)
@@ -225,11 +225,11 @@ EMAILS = {
         + recommendations()
         + boxed('Not what you expected? Reply within 14 days and we refund you in full. A real person reads every reply, usually within one working day.')
         + help_grid()
-        + footer(f'Personal use license. Lost this email? Get your links again at <a href="{SITE}/get-my-links" style="color:{GOLD};">vesprowallpapers.com/get-my-links</a>'),
+        + footer(f'Personal use license. Lost this email? Open your members area with this address at <a href="{SITE}/members" style="color:{GOLD};">vesprowallpapers.com/members</a>'),
         'text': (GREETING + '\n\nOrder confirmed: {{ event.OrderNumber }} · {{ event.OrderDate }}\n'
-                 'Thank you for your order. Each link opens a Google Drive folder with your files in full resolution.\n\n'
+                 'Thank you for your order. Your members area is open, with a download button on every painting. Come back anytime and sign in with this email address, no password needed.\n\n'
                  '{% for item in event.Items %}{{ item.ProductName|safe }}{% if item.Price %} · {{ item.Price }}{% endif %}\n'
-                 'Download: {{ item.DownloadLink|safe }}\n\n{% endfor %}Total paid: {{ event.Total }}\n\n'
+                 'Open and download: {{ item.DownloadLink|safe }}\n\n{% endfor %}Total paid: {{ event.Total }}\n\n'
                  + TEXT_SETUP + TEXT_RECS
                  + 'Not what you expected? Reply within 14 days and we refund you in full.\n\n' + TEXT_FOOT),
     },
@@ -237,16 +237,16 @@ EMAILS = {
         'meta': 'Klaviyo: fluxo Download links resend (gatilho Requested Download Links, origem API). Assunto: Your VESPRO™ download links',
         'html': head('Your VESPRO™ download links', 'Everything you bought, in one place.')
         + topbar('Your downloads', 'VESPRO™') + LOGO
-        + hero('Your downloads', 'Here are your <em style="color:#d9b878;">links</em>.', 'You asked for your download links again, so here is everything you have bought from VESPRO™. Each button opens a Google Drive folder with your files in full resolution.')
+        + hero('Your downloads', 'Here are your <em style="color:#d9b878;">links</em>.', 'You asked for your download links again, so here is everything you have bought from VESPRO™. Each button opens your members area, with a download button on every painting.')
         + items(with_price=False)
         + divider() + setup()
         + recommendations('Complete your collection')
         + boxed('Did not ask for this? You can ignore this email: download links only go to the address used at checkout. Need help? Just reply, a real person answers.')
         + help_grid()
-        + footer(f'Personal use license. You can request your links anytime at <a href="{SITE}/get-my-links" style="color:{GOLD};">vesprowallpapers.com/get-my-links</a>'),
+        + footer(f'Personal use license. You can open your members area anytime at <a href="{SITE}/members" style="color:{GOLD};">vesprowallpapers.com/members</a>'),
         'text': ('Here are your links.\n\nYou asked for your download links again, so here is everything you have bought from VESPRO™. '
-                 'Each link opens a Google Drive folder with your files in full resolution.\n\n'
-                 '{% for item in event.Items %}{{ item.ProductName|safe }}\nDownload: {{ item.DownloadLink|safe }}\n\n{% endfor %}'
+                 'Each link opens your members area, with a download button on every painting.\n\n'
+                 '{% for item in event.Items %}{{ item.ProductName|safe }}\nOpen and download: {{ item.DownloadLink|safe }}\n\n{% endfor %}'
                  + TEXT_SETUP + TEXT_RECS
                  + 'Did not ask for this? You can ignore this email: download links only go to the address used at checkout.\n\n' + TEXT_FOOT),
     },
@@ -385,8 +385,8 @@ EMAILS.update({
                'If you could not pick just one mood, this is the easy answer: every painting we have made, 150+ so far, plus every edition we release from now on.')
         + picture(utm('/collections/complete', 3), 'complete', 'Four paintings from the VESPRO Editions collection')
         + checklist(['All 9 collections plus exclusive paintings you will not find in any collection',
-                     'Every new edition added at no extra cost, through the same download link',
-                     'Almost all in 4K (3840 x 2160); the Sporting collection is in HD',
+                     'Every new edition added at no extra cost, in your members area',
+                     'Every painting in 4K (3840 x 2160)',
                      'Pay once and keep the files for life. No subscription',
                      '14-day money-back guarantee'])
         + f'''        <tr><td align="center" style="padding:14px 32px 0;">
@@ -400,14 +400,93 @@ EMAILS.update({
         + footer(LIST_NOTE),
         'text': ('Every painting. One price.\n\nIf you could not pick just one mood, this is the easy answer: every painting we have made, 150+ so far, plus every edition we release from now on.\n\n'
                  '- All 9 collections plus exclusive paintings you will not find in any collection\n'
-                 '- Every new edition added at no extra cost, through the same download link\n'
-                 '- Almost all in 4K (3840 x 2160); the Sporting collection is in HD\n'
+                 '- Every new edition added at no extra cost, in your members area\n'
+                 '- Every painting in 4K (3840 x 2160)\n'
                  '- Pay once and keep the files for life. No subscription\n'
                  '- 14-day money-back guarantee\n\n'
                  '$19.99 (the 9 collections cost $31.91 bought one by one)\n'
                  f'See VESPRO™ Editions: {utm("/collections/complete", 3)}\n\n'
                  'Not sure yet? Reply to this email with your screen and the kind of paintings you like, and a real person will point you to the right collection.\n\n'
                  + LIST_NOTE + '\n' + TEXT_END),
+    },
+})
+
+# Carrinho abandonado (gatilho: Started Checkout, origem API). O evento traz Items[] com ProductID, ProductName e Price, e
+# CartURL (/wallpapers?cart=...), que reabre o carrinho no site; somar ",complete" dá o preço de carrinho do Editions ($14.99).
+def cart_utm(n):
+    return f'&utm_source=klaviyo&utm_medium=email&utm_campaign=cart&utm_content=email-{n}'
+
+
+def cart_lines():
+    return f'''        <tr><td style="padding:18px 32px 0;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+            {{% for item in event.Items %}}
+            <tr><td style="padding:14px 0;{{% if not forloop.last %}}border-bottom:1px solid {LINE};{{% endif %}}">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+                <td width="136" valign="top"><a href="{{{{ event.CartURL }}}}{cart_utm(1)}"><img src="{SITE}/img/email/{{{{ item.ProductID }}}}.jpg" width="136" alt="" style="display:block;width:136px;height:auto;border:0;border-radius:8px;" /></a></td>
+                <td valign="middle" style="padding-left:16px;">
+                  <p style="margin:0 0 6px;font-size:15px;line-height:1.35;color:#ffffff;font-weight:600;">{{{{ item.ProductName }}}}</p>
+                  <p style="margin:0;font-size:14px;color:{GOLD};font-weight:700;">${{{{ item.Price|floatformat:2 }}}}</p>
+                </td>
+              </tr></table>
+            </td></tr>
+            {{% endfor %}}
+          </table>
+        </td></tr>
+'''
+
+
+CART_NOTE = 'You are receiving this because you asked for a reminder if you did not finish checkout.'
+
+EMAILS.update({
+    'cart-1': {
+        'meta': 'Klaviyo: fluxo Abandoned cart (gatilho Started Checkout, origem API), e-mail 1, 1 hora depois. Assunto: Your wallpapers are still waiting',
+        'html': head('Your wallpapers are still waiting', 'Your paintings are saved. Pick up right where you left off.')
+        + topbar('Your cart', 'VESPRO™') + LOGO
+        + hero('Your cart', 'Still <em style="color:#d9b878;">thinking it over?</em>',
+               'Your paintings are saved. One click opens your cart with everything still in it.')
+        + cart_lines()
+        + cta(f'{{{{ event.CartURL }}}}{cart_utm(1)}', 'Finish my order')
+        + note('Instant download · One-time payment · 14-day money-back guarantee')
+        + boxed('Something went wrong at checkout? Reply to this email and a real person will help you finish your order.')
+        + footer(CART_NOTE),
+        'text': ('Still thinking it over?\n\nYour paintings are saved. One click opens your cart with everything still in it.\n\n'
+                 '{% for item in event.Items %}{{ item.ProductName|safe }}: ${{ item.Price|floatformat:2 }}\n{% endfor %}\n'
+                 f'Finish my order: {{{{ event.CartURL|safe }}}}{cart_utm(1)}\n\n'
+                 'Instant download. One-time payment. 14-day money-back guarantee.\n\n'
+                 'Something went wrong at checkout? Reply to this email and a real person will help you finish your order.\n\n'
+                 + CART_NOTE + '\n' + TEXT_END),
+    },
+    'cart-2': {
+        'meta': 'Klaviyo: fluxo Abandoned cart, e-mail 2, 24 horas depois, só para quem não tinha o Editions no carrinho. Assunto: Every VESPRO™ painting for $14.99?',
+        'html': head('Every VESPRO™ painting for $14.99?', 'Add VESPRO™ Editions to your cart and pay $14.99 instead of $19.99.')
+        + topbar('VESPRO™ Editions', 'Cart price $14.99') + LOGO
+        + hero('VESPRO™ Editions', 'Why pick one, when you can have <em style="color:#d9b878;">every painting?</em>',
+               'Add VESPRO™ Editions to your cart and get every wallpaper we have made, 150+ and growing, plus every new edition, for $14.99 instead of $19.99.')
+        + picture(f'{{{{ event.CartURL }}}},complete{cart_utm(2)}', 'complete', 'Four paintings from the VESPRO Editions collection')
+        + checklist(['All 9 collections plus exclusive paintings you will not find in any collection',
+                     'Every new edition added at no extra cost, in your members area',
+                     'Pay once and keep the files for life. No subscription',
+                     '14-day money-back guarantee'])
+        + f'''        <tr><td align="center" style="padding:14px 32px 0;">
+          <p style="margin:0;font-size:26px;font-family:{SERIF};color:#ffffff;">$14.99</p>
+          <p style="margin:4px 0 0;font-size:12px;line-height:1.5;color:{MUTED};">Cart price, $19.99 everywhere else. It replaces the collections in your cart, so $14.99 is your total.</p>
+        </td></tr>
+'''
+        + cta(f'{{{{ event.CartURL }}}},complete{cart_utm(2)}', 'Get everything for $14.99')
+        + f'''        <tr><td align="center" style="padding:14px 32px 0;">{button(f'{{{{ event.CartURL }}}}{cart_utm(2)}', 'Finish my original order', solid=False, small=True)}</td></tr>
+'''
+        + footer(CART_NOTE),
+        'text': ('Why pick one, when you can have every painting?\n\n'
+                 'Add VESPRO™ Editions to your cart and get every wallpaper we have made, 150+ and growing, plus every new edition, for $14.99 instead of $19.99.\n\n'
+                 '- All 9 collections plus exclusive paintings you will not find in any collection\n'
+                 '- Every new edition added at no extra cost, in your members area\n'
+                 '- Pay once and keep the files for life. No subscription\n'
+                 '- 14-day money-back guarantee\n\n'
+                 'Cart price, $19.99 everywhere else. It replaces the collections in your cart, so $14.99 is your total.\n\n'
+                 f'Get everything for $14.99: {{{{ event.CartURL|safe }}}},complete{cart_utm(2)}\n'
+                 f'Finish my original order: {{{{ event.CartURL|safe }}}}{cart_utm(2)}\n\n'
+                 + CART_NOTE + '\n' + TEXT_END),
     },
 })
 

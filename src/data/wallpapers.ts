@@ -7,7 +7,6 @@ export interface Wallpaper {
   source?: string;       // número do original antigo (oil wallpaper/desktop), só para gerar a prévia
   file?: string;         // nome do arquivo na pasta da coleção em arts/ (artes novas), só para gerar a prévia
   collection: string | null;   // chave do produto em api/_lib/products.js; null = só no VESPRO™ Editions
-  hd?: boolean;          // arquivo em HD (1672 × 941) em vez de 4K
   slug: string;
   title: string;         // nome buscável em inglês
   theme: ThemeKey;
@@ -78,8 +77,8 @@ export const THEMES: Record<ThemeKey, Theme> = {
   },
   sports: {
     key: 'sports', name: 'Sports',
-    title: 'Sports Wallpapers: Tennis, Golf & Polo Oil Paintings | VESPRO™',
-    description: 'Oil painting sports wallpapers: tennis courts on the Riviera, golf by the sea, polo, sailing, boxing and aviation in thick impasto.',
+    title: 'Sports Wallpapers 4K: Tennis, Golf & Polo Oil Paintings | VESPRO™',
+    description: 'Oil painting sports wallpapers in 4K: tennis courts on the Riviera, golf by the sea, polo, sailing, boxing and aviation in thick impasto.',
     intro: 'Clay courts on the lake, golf swings over the sea, polo at full gallop. Sport painted with the slow luxury of an oil canvas.',
   },
   noir: {
@@ -194,12 +193,11 @@ const FIRST: Omit<Wallpaper, 'collection'>[] = [
 // ---- Coleções novas (originais em arts/, fora do repositório) ----
 // Marcas, logos e carros podem aparecer. Pessoas famosas e personagens vão apenas dentro do download
 // do VESPRO™ Editions e entram só na contagem (HIDDEN), nunca no site.
-type Extra = Partial<Pick<Wallpaper, 'hd'>>;
 const D = ['desktop'] as Device[];
-const SIG = (file: string, slug: string, title: string, theme: ThemeKey, colors: string[], description: string, x: Extra = {}): Wallpaper =>
-  ({ file, slug, title, theme, colors, devices: D, description, collection: 'signature', ...x });
+const SIG = (file: string, slug: string, title: string, theme: ThemeKey, colors: string[], description: string): Wallpaper =>
+  ({ file, slug, title, theme, colors, devices: D, description, collection: 'signature' });
 const SPO = (file: string, slug: string, title: string, theme: ThemeKey, colors: string[], description: string): Wallpaper =>
-  ({ file, slug, title, theme, colors, devices: D, description, collection: 'sporting', hd: true });
+  ({ file, slug, title, theme, colors, devices: D, description, collection: 'sporting' });
 
 const SIGNATURE: Wallpaper[] = [
   SIG('bobo-da-corte-vermelho', 'jester-in-red-candlelight', 'Jester in Red by Candlelight', 'classic', ['red', 'blue', 'gold'],
@@ -307,7 +305,7 @@ const SIGNATURE: Wallpaper[] = [
   SIG('xadrez-piscina', 'chess-in-the-pool', 'Chess in the Pool', 'still-life', ['blue', 'white'],
     'Two old friends play chess on the edge of a bright blue swimming pool.'),
   SIG('Tutto Passa', 'tutto-passa', 'Tutto Passa', 'motivational', ['blue', 'orange'],
-    'An old man in sunglasses lights a cigarette beneath the words "Tutto passa" on a Mediterranean harbour.', { hd: true }),
+    'An old man in sunglasses lights a cigarette beneath the words "Tutto passa" on a Mediterranean harbour.'),
   // marcas, logos e carros (liberados para o site; pessoas famosas e personagens continuam só no Editions)
   SIG("911-branco", "white-911-in-the-fog", "White 911 in the Fog", "cars", ["white", "grey"],
     "A white classic 911 sits alone in a pale, foggy studio of thick cream paint. Minimal and calm behind your icons."),
@@ -464,13 +462,26 @@ export const byTheme = (key: ThemeKey) => WALLPAPERS.filter((w) => w.theme === k
 export const byCollection = (key: string) => WALLPAPERS.filter((w) => w.collection === key);
 
 /** Vitrine com n obras alternando os temas (variedade sem mostrar o catálogo inteiro). */
-export function showcase(n: number): Wallpaper[] {
-  const order: ThemeKey[] = ['ocean', 'animals', 'sports', 'cars', 'cities', 'winter', 'classic', 'motivational', 'luxury', 'money', 'countryside', 'still-life', 'noir'];
+const SHOWCASE_ORDER: ThemeKey[] = ['ocean', 'animals', 'sports', 'cars', 'cities', 'winter', 'classic', 'motivational', 'luxury', 'money', 'countryside', 'still-life', 'noir'];
+/** Amostra intercalando os temas na ordem dada (uma de cada tema por rodada). */
+export function showcase(n: number, order: ThemeKey[] = SHOWCASE_ORDER): Wallpaper[] {
   const pools = order.map((k) => byTheme(k));
   const out: Wallpaper[] = [];
   for (let i = 0; out.length < n && pools.some((p) => p.length > i); i++) for (const p of pools) if (p[i] && out.length < n) out.push(p[i]);
   return out;
 }
+/** Seleção de cada página de entrada, sem repetir obra entre elas (antes as três mostravam o catálogo inteiro igual).
+ *  PC: escuras e de noite (RGB, modo escuro). Mac: céu, neve e água abertos (espaço para ícones).
+ *  Pintura (pilar): as coloridas de todos os temas que não entraram nas outras duas. */
+const HUB_DESKTOP = showcase(36, ['noir', 'cities', 'still-life', 'cars', 'luxury', 'money']);
+const HUB_MAC = showcase(36, ['winter', 'ocean', 'countryside', 'sports', 'classic', 'motivational', 'animals']);
+const usedByDevices = new Set([...HUB_DESKTOP, ...HUB_MAC].map((w) => w.slug));
+export const HUB_PICKS = {
+  desktop: HUB_DESKTOP,
+  macbook: HUB_MAC,
+  oil: showcase(WALLPAPERS.length).filter((w) => w.theme !== 'noir' && !usedByDevices.has(w.slug)).slice(0, 36),
+};
+
 export const themeIndexable = (key: ThemeKey) => byTheme(key).length >= MIN_THEME;
 
 /** As 12 obras do pack grátis (uma ou duas de cada tema). */

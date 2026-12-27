@@ -1,0 +1,100 @@
+---
+// Loja da home: VESPRO™ Editions em destaque e as coleções, cada uma com capa, preço e "+ Cart".
+// Fica logo depois do hero, para o preço aparecer cedo no celular. A ordem segue o que mais representa a marca.
+import { COVERS } from '../../data/covers';
+import { WALLPAPERS, byCollection, preview, EDITIONS_LABEL, countLabel } from '../../data/wallpapers';
+import { PRODUCTS, OFFERS, formatPrice } from '../../../api/_lib/products.js';
+const find = (s: string) => WALLPAPERS.find((w) => w.slug === s);
+const packs = Object.keys(COVERS).map((key) => {
+  const p = PRODUCTS[key as keyof typeof PRODUCTS], items = byCollection(key);
+  return { key, p, cover: find(COVERS[key]) || items[0], count: countLabel(items.length) };
+});
+const ed = PRODUCTS.complete;
+const separate = packs.reduce((s, c) => s + c.p.price, 0);
+const wall = ['couple-walking-in-the-rain', 'tall-ship-open-sea', 'tiger-swimming-turquoise-water', 'havana-classic-cars', 'snow-angel', 'white-horse-and-red-ferrari-noir'].map(find).filter(Boolean);
+const buy = (key: string) => `/api/checkout?product=${key}&back=`;
+---
+<section class="section shop" id="collections" data-floaters-skip>
+  <div class="wrap">
+    <div class="center">
+      <h2>Choose your <em class="serif">collection</em></h2>
+      <p class="lead">One-time payment. No subscription, no monthly fee and no recurring charges.</p>
+    </div>
+
+    <article class="ed painted">
+      <a class="ed__art" href={ed.page} tabindex="-1" aria-hidden="true">
+        {wall.map((w) => <img src={preview(w!, 400)} alt="" width="400" height="225" loading="lazy" decoding="async" />)}
+      </a>
+      <div class="ed__txt">
+        <h3><a href={ed.page}>VESPRO™ <em class="serif">Editions</em></a></h3>
+        <p>Every collection and every exclusive painting, {EDITIONS_LABEL} wallpapers in all. Every new edition is included, free, for life.</p>
+        <p class="ed__price"><b>{formatPrice(ed.price)}</b><s>{formatPrice(separate)}</s><span>all {packs.length} collections separately</span></p>
+        <div class="ed__btns">
+          <a class="btn" href={buy('complete')} data-checkout data-track="ClickBuy" data-track-value={(ed.price / 100).toFixed(2)} data-track-name={ed.name}>Get everything</a>
+          <a class="btn btn--ghost" href={ed.page} data-track="ClickEditions">See what's inside</a>
+        </div>
+      </div>
+    </article>
+
+    <ul class="cols">
+      {packs.map(({ key, p, cover, count }, i) => (
+        <li class="col">
+          <a class="col__img" href={p.page} data-track="ClickCollection" aria-label={`${p.name}, ${count} wallpapers, ${formatPrice(p.price)}`}>
+            <img src={preview(cover, 400)} srcset={`${preview(cover, 400)} 400w, ${preview(cover, 800)} 800w`} sizes={i === 0 ? '(max-width: 640px) 92vw, 360px' : '(max-width: 640px) 46vw, 360px'}
+              alt={`${cover.title}, oil painting wallpaper`} width="800" height="450" loading="lazy" decoding="async" />
+          </a>
+          <div class="col__row">
+            <div><h3><a href={p.page}>{p.collection}</a></h3><p>{count} wallpapers</p></div>
+            <b>{formatPrice(p.price)}</b>
+          </div>
+          <button type="button" class="btn btn--ghost col__add" data-add-to-cart={key} aria-label={`Add ${p.collection} to cart`}>Add to cart</button>
+        </li>
+      ))}
+    </ul>
+    <p class="center shop__deal">Pick {OFFERS.bundleMin} or more collections and get {Math.round(OFFERS.bundleOff * 100)}% off in the cart.</p>
+  </div>
+</section>
+
+<style>
+  .shop { scroll-margin-top: 70px; padding-top: 88px; }
+  .ed { display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px; align-items: center; margin-top: 44px; padding: 28px; border-radius: 22px;
+    background: rgba(11, 17, 24, .82); box-shadow: inset 0 0 0 1px rgba(217, 184, 120, .45); }
+  .ed__art { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; border-radius: 12px; overflow: hidden; }
+  .ed__art img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+  .ed__txt { padding-right: 12px; }
+  .ed h3 { font-size: clamp(1.7rem, 3vw, 2.4rem); font-weight: 500; letter-spacing: -.02em; margin: 0 0 12px; }
+  .ed h3 a { text-decoration: none; }
+  .ed__price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 18px 0 20px; }
+  .ed__price b { font-size: 2.6rem; line-height: 1; font-weight: 600; letter-spacing: -.02em; color: var(--fg); }
+  .ed__price s { color: var(--muted); }
+  .ed__price span { font-size: .84rem; color: var(--muted); }
+  .ed__btns { display: flex; flex-wrap: wrap; gap: 10px; }
+  .ed__btns .btn { flex: 1; justify-content: center; white-space: nowrap; }
+
+  .cols { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 22px; }
+  .col { display: flex; flex-direction: column; }
+  .col__img { display: block; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); }
+  .col__img img { width: 100%; aspect-ratio: 16/10; object-fit: cover; transition: transform .6s ease; }
+  .col__img:hover img { transform: scale(1.04); }
+  .col__row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin: 14px 0 14px; flex: 1; }
+  .col__row h3 { margin: 0; font-size: 1.15rem; line-height: 1.25; }
+  .col__row h3 a { text-decoration: none; }
+  .col__row h3 a:hover { color: var(--gold); }
+  .col__row p { margin: 3px 0 0; font-size: .88rem; color: var(--muted); }
+  .col__row b { font-size: 1.15rem; font-weight: 600; line-height: 1.25; }
+  .col__add { justify-content: center; min-height: 46px; padding-block: 12px; }
+  .col__add:hover { box-shadow: inset 0 0 0 1px var(--gold); color: var(--gold); }
+  .shop__deal { margin: 34px 0 0; color: var(--soft); }
+
+  @media (max-width: 900px) { .ed { grid-template-columns: 1fr; gap: 22px; padding: 16px 16px 22px; } .ed__txt { padding: 0 4px; } }
+  @media (max-width: 640px) {
+    .shop { padding-top: 40px; }
+    .ed { margin-top: 28px; }
+    .ed__art img { aspect-ratio: 16/10; }
+    .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 12px; margin-top: 32px; }
+    .col:first-child { grid-column: 1 / -1; }   /* são 9: a Signature ocupa a linha inteira e nenhuma fica sozinha no fim */
+    .col__row { margin: 10px 0 10px; flex-direction: column; gap: 4px; }
+    .col__row h3, .col__row b { font-size: 1rem; }
+    .col__add { padding-inline: 8px; font-size: .74rem; }
+  }
+</style>

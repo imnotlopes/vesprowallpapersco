@@ -1,14 +1,14 @@
 Here are your links.
 
-You asked for your download links again, so here is everything you have bought from VESPRO™. Each link opens a Google Drive folder with your files in full resolution.
+You asked for your download links again, so here is everything you have bought from VESPRO™. Each link opens your members area, with a download button on every painting.
 
 {% for item in event.Items %}{{ item.ProductName|safe }}
-Download: {{ item.DownloadLink|safe }}
+Open and download: {{ item.DownloadLink|safe }}
 
 {% endfor %}Set it in 30 seconds
 Mac: System Settings, Wallpaper, Add Photo, then pick the painting.
 Windows: right-click the file and choose Set as desktop background.
-iPhone: open the Phone folder when there is one, save the image to Photos, then Share, Use as Wallpaper.
+iPhone: open your members area, tap the painting, hold it and Save to Photos, then Share, Use as Wallpaper.
 
 {% if event.Recommendations %}You might also like
 {% for r in event.Recommendations %}VESPRO™ {{ r.Collection|safe }}: {{ r.Price }} ({{ r.Note|safe }})
@@ -16,7 +16,7 @@ iPhone: open the Phone folder when there is one, save the image to Photos, then 
 {% endfor %}
 {% endif %}Did not ask for this? You can ignore this email: download links only go to the address used at checkout.
 
-Need help? My downloads: https://www.vesprowallpapers.com/get-my-links · 14-day guarantee: https://www.vesprowallpapers.com/refunds
+Need help? Members area: https://www.vesprowallpapers.com/members · 14-day guarantee: https://www.vesprowallpapers.com/refunds
 Questions? Reply to this email or write to support@vesprowallpapers.com
 
 {% unsubscribe %}

@@ -9,9 +9,13 @@
 import { stripe } from './_lib/stripe.js';
 import { PRODUCTS, CURRENCY, quote, upgradePrice, orderProducts } from './_lib/products.js';
 import { trackEvent, subscribe, validEmail, METRICS } from './_lib/klaviyo.js';
+import { emailImage } from './_lib/email-data.js';
 import { allow, ipOf, MIN, HOUR, DAY } from './_lib/limit.js';
 
 const SITE = process.env.SITE_URL || 'https://www.vesprowallpapers.com';
+// Aviso na própria página da Stripe, junto do botão de pagar: para onde o cliente vai e com que e-mail ele entra depois
+const AREA_NOTE = 'Right after payment, your **VESPRO™ members area** opens with everything you bought, ready to download. We also email you the link. '
+  + 'Use an email you check: it is how you sign in again, no password needed.';
 const clean = (s, n = 60) => String(s || '').replace(/[^a-z0-9_.-]/gi, '').slice(0, n);
 
 function params(req, url) {
@@ -55,7 +59,9 @@ export default async function handler(req, res) {
     const session = await stripe('POST', '/checkout/sessions', {
       mode: 'payment',
       line_items: cart.lines.map((l) => ({ quantity: 1, price_data: { currency: CURRENCY, unit_amount: l.amount,
-        product_data: { name: l.name, description: l.note || PRODUCTS[l.key].blurb || `${l.name}, oil painting wallpapers` } } })),
+        product_data: { name: l.name, description: l.note || PRODUCTS[l.key].blurb || `${l.name}, oil painting wallpapers`,
+          images: [emailImage(l.key)] } } })),   // capa da coleção no checkout (mesmas capas dos e-mails)
+      custom_text: { submit: { message: AREA_NOTE } },
       success_url: `${SITE}/thank-you?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${SITE}${back === '/' ? '/wallpapers' : back}`,
       customer_email: hasEmail ? email : undefined,
@@ -64,7 +70,9 @@ export default async function handler(req, res) {
       automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === 'true' ? 'true' : 'false' },
       client_reference_id: source || undefined,
       metadata: meta,
-      payment_intent_data: { metadata: { products: meta.products, offer: meta.offer } },
+      // a descrição sai no recibo que a própria Stripe manda por e-mail (segundo caminho até a área, além do Klaviyo)
+      payment_intent_data: { description: `${cart.lines.map((l) => l.name.replace(/\u00a0/g, ' ')).join(' + ')}. Open and download at ${SITE.replace(/^https?:\/\//, '')}/members with this email.`.slice(0, 900),
+        metadata: { products: meta.products, offer: meta.offer } },
     });
     // carrinho abandonado: só para quem autorizou receber e-mails, com limite (5 por hora por IP e 3 por dia por e-mail)
     // para ninguém inscrever endereços de terceiros em massa; acima disso o checkout segue normal, só sem inscrever

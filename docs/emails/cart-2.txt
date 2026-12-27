@@ -1,0 +1,18 @@
+Why pick one, when you can have every painting?
+
+Add VESPRO™ Editions to your cart and get every wallpaper we have made, 150+ and growing, plus every new edition, for $14.99 instead of $19.99.
+
+- All 9 collections plus exclusive paintings you will not find in any collection
+- Every new edition added at no extra cost, in your members area
+- Pay once and keep the files for life. No subscription
+- 14-day money-back guarantee
+
+Cart price, $19.99 everywhere else. It replaces the collections in your cart, so $14.99 is your total.
+
+Get everything for $14.99: {{ event.CartURL|safe }},complete&utm_source=klaviyo&utm_medium=email&utm_campaign=cart&utm_content=email-2
+Finish my original order: {{ event.CartURL|safe }}&utm_source=klaviyo&utm_medium=email&utm_campaign=cart&utm_content=email-2
+
+You are receiving this because you asked for a reminder if you did not finish checkout.
+Questions? Reply to this email or write to support@vesprowallpapers.com
+
+{% unsubscribe %}

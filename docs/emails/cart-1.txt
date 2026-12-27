@@ -1,0 +1,16 @@
+Still thinking it over?
+
+Your paintings are saved. One click opens your cart with everything still in it.
+
+{% for item in event.Items %}{{ item.ProductName|safe }}: ${{ item.Price|floatformat:2 }}
+{% endfor %}
+Finish my order: {{ event.CartURL|safe }}&utm_source=klaviyo&utm_medium=email&utm_campaign=cart&utm_content=email-1
+
+Instant download. One-time payment. 14-day money-back guarantee.
+
+Something went wrong at checkout? Reply to this email and a real person will help you finish your order.
+
+You are receiving this because you asked for a reminder if you did not finish checkout.
+Questions? Reply to this email or write to support@vesprowallpapers.com
+
+{% unsubscribe %}

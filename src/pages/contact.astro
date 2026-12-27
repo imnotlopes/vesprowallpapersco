@@ -8,7 +8,7 @@ import { SOCIAL } from '../data/social';
 
 const mail = (subject: string) => `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}`;
 const topics = [
-  { t: 'I lost my download links', d: 'Get them again in seconds, no need to wait for us.', href: '/get-my-links', cta: 'Resend my links' },
+  { t: 'I lost my downloads', d: 'Sign in to the members area with the email you bought with. No need to wait for us.', href: '/members', cta: 'Open my members area' },
   { t: 'Order or refund', d: 'Something wrong with a purchase? Tell us your order email.', href: mail('Order help'), cta: 'Email us' },
   { t: 'Commercial license', d: 'Using VESPRO™ paintings in a product, store, app or campaign.', href: mail('Commercial license'), cta: 'Ask about a license' },
   { t: 'Press and collaborations', d: 'Features, partnerships and creator collaborations.', href: mail('Press and collaborations'), cta: 'Get in touch' },
