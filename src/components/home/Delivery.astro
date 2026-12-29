@@ -1,5 +1,5 @@
 ---
-// Como a pessoa recebe: a área de membros, com um botão de download em cada arte. A tela é ela em miniatura.
+// Como a pessoa recebe: a área de membros em miniatura, com uma arte aberta e o botão de download dela.
 import { WALLPAPERS } from '../../data/wallpapers';
 const arts = ['snow-angel', 'havana-classic-cars', 'superyacht-sunset', 'new-york-skyline-toast'].map((s) => WALLPAPERS.find((w) => w.slug === s)!).filter(Boolean);
 const steps = [
@@ -17,8 +17,8 @@ const steps = [
     <div class="dl__page painted" aria-hidden="true">
       <p class="dl__h">Your <em class="serif">collections</em></p>
       <div class="dl__grid">
-        {arts.map((w) => (
-          <div><img src={`/img/home/screens/${w.slug}-desk.webp`} alt="" width="800" height="450" loading="lazy" decoding="async" /><b>{w.title}</b><span>Download</span></div>
+        {arts.map((w, i) => (
+          <div class={i ? '' : 'dl__open'}><img src={`/img/home/screens/${w.slug}-desk.webp`} alt="" width="800" height="450" loading="lazy" decoding="async" />{!i && <p><b>{w.title}</b><span>Download</span></p>}</div>
         ))}
       </div>
     </div>
@@ -32,10 +32,12 @@ const steps = [
   .dl__steps p { margin: 0; color: var(--soft); }
   .dl__page { padding: 26px; border-radius: 20px; background: rgba(11, 17, 24, .82); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 40px 80px -40px rgba(0, 0, 0, .9); }
   .dl__h { font-size: 1.6rem; font-weight: 500; letter-spacing: -.02em; color: var(--fg); margin: 0 0 18px; }
-  .dl__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+  .dl__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .dl__grid img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; }
-  .dl__grid b { display: block; margin: 10px 0 8px; font-size: .84rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dl__grid span { display: block; text-align: center; padding: 9px; border-radius: 8px; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  .dl__open { grid-column: 1 / -1; }
+  .dl__open p { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 12px 0 8px; }
+  .dl__open b { font-size: 1rem; font-weight: 600; color: var(--fg); }
+  .dl__open span { flex: none; padding: 11px 22px; border-radius: 8px; font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
     background: var(--gold) url(/img/tex/impasto-shade-soft.webp) 0 0/240px; background-blend-mode: soft-light; color: var(--bg); }
   @media (max-width: 860px) { .dl { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
   @media (max-width: 640px) { .dl__page { padding: 18px; } }

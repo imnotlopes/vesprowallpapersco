@@ -79,14 +79,18 @@
     bag: svg('<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'),
     back: svg('<path d="M3 12a9 9 0 1 0 3-6.700L3 8"/><path d="M3 3v5h5"/>'),
     help: svg('<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.6.3-1 .8-1 1.500v.4M12 17h.01"/>'),
-    next: svg('<path d="m9 6 6 6-6 6"/>')
+    next: svg('<path d="m9 6 6 6-6 6"/>'),
+    prev: svg('<path d="m15 6-6 6 6 6"/>'),
+    x: svg('<path d="M6 6l12 12M18 6 6 18"/>')
   };
+  var OPEN_IT = '<p class="sec-sub">Open a painting to see it large and download it.</p>';
   var SCREENS = { Desktop: 'Laptop and desktop', Phone: 'Phone', iPad: 'iPad', Ultrawide: 'Ultrawide' };
+  // open = na lista da página; here = com a arte já aberta; then = o resto do passo, igual nos dois
   var HOW = [
-    { t: 'iPhone and iPad', p: 'Tap the painting to open it, hold your finger on it and choose Save to Photos. In Photos, tap Share, then Use as Wallpaper.' },
-    { t: 'Android', p: 'Tap Download, open the painting in Gallery, tap the 3 dots and choose Set as wallpaper.' },
-    { t: 'Windows', p: 'Press Download, right click the file and choose Set as desktop background.' },
-    { t: 'Mac', p: 'Press Download, right click the file and choose Set Desktop Picture.' }
+    { t: 'iPhone and iPad', open: 'Open the painting, hold your finger on it and choose Save to Photos.', here: 'Hold your finger on the painting and choose Save to Photos.', then: 'In Photos, tap Share, then Use as Wallpaper.' },
+    { t: 'Android', open: 'Open the painting and tap Download.', here: 'Tap Download.', then: 'Then open it in Gallery, tap the 3 dots and choose Set as wallpaper.' },
+    { t: 'Windows', open: 'Open the painting and press Download.', here: 'Press Download.', then: 'Then right click the file and choose Set as desktop background.' },
+    { t: 'Mac', open: 'Open the painting and press Download.', here: 'Press Download.', then: 'Then right click the file and choose Set Desktop Picture.' }
   ];
   function buy(q) { return '/api/checkout?' + q + '&src=' + (onlyFree() ? 'members-free' : 'members') + '&back=members'; }
 
@@ -122,7 +126,7 @@
   }
   function how() {
     return '<h2 class="sec">How to set your wallpaper</h2><div class="como">' + HOW.map(function (x, i) {
-      return '<details' + (i === DEVICE ? ' open' : '') + '><summary>' + x.t + '</summary><span>' + x.p + '</span></details>'; }).join('') + '</div>';
+      return '<details' + (i === DEVICE ? ' open' : '') + '><summary>' + x.t + '</summary><span>' + x.open + ' ' + x.then + '</span></details>'; }).join('') + '</div>';
   }
   function screen(g) {   // tela aberta: a que a pessoa escolheu ou a do aparelho dela
     var labels = g.sections.map(function (s) { return s.label; }), pick = st.screen[g.key];
@@ -132,12 +136,11 @@
     return g.sections.length < 2 ? '' : '<div class="telas" role="group" aria-label="Screen" data-de="' + g.key + '">' + g.sections.map(function (s) {
       return '<button class="tela" type="button" data-screen="' + esc(s.label) + '" aria-pressed="' + (s.label === now) + '"><span class="ic">' + (I[s.label] || I.Desktop) + '</span><span><b>' + esc(SCREENS[s.label] || s.label) + '</b><small>' + s.files.length + ' files</small></span></button>'; }).join('') + '</div>';
   }
-  function arts(g, now, gift) {   // artes de uma tela, com download e ampliação
+  function arts(g, now, gift) {   // galeria de uma tela: só as artes; o download aparece com a arte aberta
     var sec = g.sections.filter(function (s) { return s.label === now; })[0], t = names(g);
-    st.open = { files: sec.files, names: t, tall: now === 'Phone' || now === 'iPad' };
+    st.open = { files: sec.files, names: t, screen: now, from: 'VESPRO™ ' + label(g.key) + (g.sections.length > 1 ? ' · ' + (SCREENS[now] || now) : '') };
     return '<ul class="artes' + (gift ? ' brinde' : '') + '" data-tela="' + esc(now) + '">' + sec.files.map(function (f, i) {
-      return '<li class="arte"><button class="foto" type="button" data-zoom="' + i + '" aria-label="Open ' + esc(t[f.id]) + '">' + pic(f.id, 500, t[f.id]) + '</button><div class="pe"><b>' + esc(t[f.id]) + '</b>' +
-        '<a class="btn" href="' + download(f.id) + '" rel="noopener" aria-label="Download ' + esc(t[f.id]) + '">' + I.down + ' Download</a></div></li>'; }).join('') + '</ul>';
+      return '<li><button class="arte" type="button" data-zoom="' + i + '" aria-haspopup="dialog"><span class="foto">' + pic(f.id, 640, '') + '</span><span class="nome">' + esc(t[f.id]) + '</span></button></li>'; }).join('') + '</ul>';
   }
   // Uma arte grátis por mês: só para quem entrou com e-mail e ainda não pediu as novidades neste aparelho
   function join() {
@@ -191,7 +194,7 @@
       '<section class="ola"><h1 tabindex="-1">Welcome ' + serif(st.fresh ? 'in' : 'back') + '</h1><p class="email">' + esc(st.email || 'Your free pack is open below.') + '</p>' +
       (n ? '<div class="progresso"><p>' + n + ' of our ' + esc(D.total) + ' paintings are yours</p><div class="barra"><i style="width:' + Math.round(n / parseInt(D.total, 10) * 100) + '%"></i></div></div>' : '') + '</section>';
     var gift = '<div class="linha-sec"><h2 class="sec">Your ' + (n || '') + ' free ' + serif('paintings') + '</h2>' + (g && n ? '<a href="' + esc(g.folder) + '" target="_blank" rel="noopener">Get the full folder</a>' : '') + '</div>' +
-      (n ? screens(g, now) + arts(g, now, true) : '<p class="vazio">The previews did not load, but your files are ready.' + (g ? ' <a href="' + esc(g.folder) + '" target="_blank" rel="noopener">Open the download folder</a>' : ' Write to us and we will send them right away.') + '</p>');
+      (n ? OPEN_IT + screens(g, now) + arts(g, now, true) : '<p class="vazio">The previews did not load, but your files are ready.' + (g ? ' <a href="' + esc(g.folder) + '" target="_blank" rel="noopener">Open the download folder</a>' : ' Write to us and we will send them right away.') + '</p>');
     var first = '<h2 class="sec">Pick your first ' + serif('collection') + '</h2><p class="sec-sub">One time payment, from ' + money(from) + '. It opens here right after checkout.</p><div class="grade">' + order.filter(col).map(card).join('') + '</div>';
     return frame(hello + (wide() ? panel(gift + join() + trust() + first, how() + editions()) : gift + how() + join() + trust() + first + editions()));
   }
@@ -227,28 +230,59 @@
         '<p style="max-width:340px;margin:14px auto 0"><a class="btn" ' + (g.empty ? 'href="mailto:' + esc(D.email) + '?subject=' + encodeURIComponent('My files: ' + g.name) + '">Write to us' : 'href="' + esc(g.folder) + '" target="_blank" rel="noopener">Open the folder') + '</a></p>');
     }
     var now = screen(g), tabs = screens(g, now);
-    var list = '<div class="linha-sec"><h2 class="sec">Download your ' + serif('collection') + '</h2><a href="' + esc(g.folder) + '" target="_blank" rel="noopener">Get the full folder</a></div>' + tabs + arts(g, now);
-    return frame(hero(key, pic(cover(g), 1600, ''), key === 'free' ? 'Gift' : '✓ Yours') + (wide() ? panel(list, how() + editions()) : list + how() + (all() ? '' : editions())));
+    var list = '<div class="linha-sec"><h2 class="sec">Download your ' + serif('collection') + '</h2><a href="' + esc(g.folder) + '" target="_blank" rel="noopener">Get the full folder</a></div>' + OPEN_IT + tabs + arts(g, now);
+    return frame(hero(key, pic(cover(g), 1600, ''), key === 'free' ? 'Gift' : '✓ Yours') + list + how() + (all() ? '' : editions()));
   }
 
-  /* ---------- arte ampliada ---------- */
-  var zoomEl = null, zoomFrom = null;
-  function zoom(i) {
-    var o = st.open, n = o.files.length; i = (i + n) % n;
-    var f = o.files[i], first = !zoomEl;
-    if (first) { zoomFrom = document.activeElement; zoomEl = document.createElement('div'); zoomEl.className = 'zoom'; zoomEl.setAttribute('role', 'dialog'); zoomEl.setAttribute('aria-modal', 'true'); document.body.appendChild(zoomEl); document.body.style.overflow = 'hidden'; }
-    zoomEl.setAttribute('data-i', i); zoomEl.setAttribute('aria-label', o.names[f.id]);
-    zoomEl.innerHTML = '<div class="z-topo"><b>' + esc(o.names[f.id]) + '</b><button class="z-x" type="button" data-z="x" aria-label="Close">×</button></div>' +
-      '<div class="z-meio"><button class="z-seta" type="button" data-z="-1" aria-label="Previous">‹</button><img src="' + photo(f.id, o.tall ? 0 : 1920) + '" alt="' + esc(o.names[f.id]) + '" referrerpolicy="no-referrer"><button class="z-seta" type="button" data-z="1" aria-label="Next">›</button></div>' +
-      '<div class="z-pe"><a class="btn" href="' + download(f.id) + '" rel="noopener">' + I.down + ' Download</a>' + (IOS ? '<p>Hold your finger on the painting and choose Save to Photos.</p>' : '') + '</div>';
-    if (first) zoomEl.querySelector('.z-x').focus();
+  /* ---------- arte aberta: a pintura grande, o download e como usar neste aparelho ---------- */
+  var RATIO = { Desktop: 16 / 9, Phone: 9 / 16, iPad: 3 / 4, Ultrawide: 21 / 9 };
+  var zoomEl = null, zoomAt = 0;
+  function z(sel) { return zoomEl.querySelector(sel); }
+  function tile(i) { return app.querySelector('[data-zoom="' + i + '"]'); }
+  function openZoom(i) {
+    // só explica o papel de parede quando a arte é para o tipo de aparelho que a pessoa está usando
+    var o = st.open, tall = o.screen === 'Phone' || o.screen === 'iPad', fits = IOS || DEVICE === 1 || !tall, h = HOW[DEVICE];
+    zoomEl = document.createElement('div'); zoomEl.className = 'zoom'; zoomEl.setAttribute('role', 'dialog'); zoomEl.setAttribute('aria-modal', 'true'); zoomEl.setAttribute('aria-labelledby', 'z-nome');
+    zoomEl.innerHTML = '<button class="z-x" type="button" data-z="x" aria-label="Close">' + I.x + '</button>' +
+      '<div class="z-meio"><button class="z-seta" type="button" data-z="-1" aria-label="Previous painting">' + I.prev + '</button><div class="z-quadro"><img alt="" referrerpolicy="no-referrer"></div><button class="z-seta" type="button" data-z="1" aria-label="Next painting">' + I.next + '</button></div>' +
+      '<div class="z-lado"><p class="z-de">' + esc(o.from) + '</p><h2 id="z-nome" aria-live="polite"></h2><a class="btn" data-baixar rel="noopener"></a>' +
+      (fits ? '<p class="z-como"><b>' + h.t + '.</b> ' + h.here + ' ' + h.then + '</p>' : '') + '<p class="z-n"></p></div>';
+    document.body.appendChild(zoomEl); document.body.style.overflow = 'hidden';
+    history.pushState({ zoom: 1 }, '');   // o voltar do celular fecha a arte em vez de sair da coleção
+    show(i); z('.z-x').focus();
   }
-  function unzoom() { if (!zoomEl) return; zoomEl.remove(); zoomEl = null; document.body.style.overflow = ''; if (zoomFrom && zoomFrom.focus) zoomFrom.focus(); }
+  function show(i) {
+    var o = st.open, n = o.files.length; i = zoomAt = (i + n) % n;
+    var f = o.files[i], im = z('.z-quadro img'), box = z('.z-quadro'), t = tile(i), small = t && t.querySelector('img'), ready = small && small.complete && small.naturalWidth, full = new Image(), tries = 0;
+    var tall = o.screen === 'Phone' || o.screen === 'iPad', urls = [photo(f.id, tall ? 0 : 1920), 'https://drive.google.com/thumbnail?id=' + f.id + '&sz=w1920'];
+    z('#z-nome').textContent = o.names[f.id]; z('.z-n').textContent = (i + 1) + ' of ' + n;
+    var a = z('[data-baixar]'); a.href = download(f.id); a.innerHTML = I.down + '<span>Download</span>'; a.setAttribute('aria-label', 'Download ' + o.names[f.id]);
+    // a miniatura entra na hora e a versão grande troca de lugar com ela quando chega
+    function ratio(w, h) { box.style.setProperty('--r', w && h ? w / h : RATIO[o.screen] || 16 / 9); }
+    ratio(ready && small.naturalWidth, ready && small.naturalHeight);
+    box.classList.add('chegando'); im.alt = o.names[f.id]; im.src = ready ? small.currentSrc || small.src : photo(f.id, 640);
+    full.referrerPolicy = 'no-referrer';
+    full.onload = function () { if (!zoomEl || zoomAt !== i) return; ratio(full.naturalWidth, full.naturalHeight); im.src = full.src; box.classList.remove('chegando'); };
+    full.onerror = function () { if (!zoomEl || zoomAt !== i) return; if (++tries > 3) { box.classList.remove('chegando'); return; } setTimeout(function () { full.src = urls[tries % 2] + (tries > 1 ? '#' + tries : ''); }, 600 * tries); };
+    full.src = urls[0];
+  }
+  function drop() { if (!zoomEl) return; zoomEl.remove(); zoomEl = null; document.body.style.overflow = ''; }
+  function closeZoom() { history.state && history.state.zoom ? history.back() : closed(); }
+  function closed() {   // volta para a última arte vista, não para a primeira que foi aberta
+    if (!zoomEl) return;
+    drop(); if (drawnWide !== wide()) draw(true);
+    var t = tile(zoomAt); if (t) t.focus();
+  }
+  function starting(a) {   // o Google leva alguns segundos para começar a mandar o arquivo
+    a.innerHTML = I.down + '<span>Starting your download...</span>'; clearTimeout(starting.t);
+    starting.t = setTimeout(function () { if (zoomEl && zoomEl.contains(a)) a.innerHTML = I.down + '<span>Download</span>'; }, 4000);
+  }
 
   /* ---------- desenho e navegação ---------- */
   function route() { var m = location.hash.match(/^#\/c\/([a-z-]+)/); return m && (m[1] === 'complete' || m[1] === 'free' || col(m[1])) ? m[1] : ''; }
+  var drawnWide = false;
   function draw(keep) {
-    unzoom();
+    drop(); drawnWide = wide();
     if (!st.data) app.innerHTML = login();
     else { var k = route(); app.innerHTML = k && ((k !== 'complete' && k !== 'free') || group(k)) ? collection(k) : home(); hydrate(app); }
     if (!keep) { window.scrollTo(0, 0); var h = app.querySelector('h1'); if (h && st.data) h.focus({ preventScroll: true }); }
@@ -282,23 +316,33 @@
     enter({ email: st.email });
   });
   document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-do],[data-join],[data-screen],[data-zoom],[data-z]'); if (!b) { if (zoomEl && e.target.classList.contains('z-meio')) unzoom(); return; }
+    var b = e.target.closest('[data-do],[data-join],[data-screen],[data-zoom],[data-z],[data-baixar]'); if (!b) { if (zoomEl && e.target.classList.contains('z-meio')) closeZoom(); return; }
     if (b.hasAttribute('data-do')) { save(null); st.data = null; st.fresh = st.joined = false; st.email = ''; st.error = ''; history.replaceState(null, '', location.pathname); draw(); document.getElementById('email').focus(); }
     else if (b.hasAttribute('data-join')) joinList();
     else if (b.hasAttribute('data-screen')) { st.screen[b.parentNode.getAttribute('data-de')] = b.getAttribute('data-screen'); draw(true); var on = app.querySelector('.tela[aria-pressed="true"]'); if (on) on.focus({ preventScroll: true }); }
-    else if (b.hasAttribute('data-zoom')) zoom(+b.getAttribute('data-zoom'));
-    else if (b.getAttribute('data-z') === 'x') unzoom();
-    else zoom(+zoomEl.getAttribute('data-i') + (+b.getAttribute('data-z')));
+    else if (b.hasAttribute('data-zoom')) openZoom(+b.getAttribute('data-zoom'));
+    else if (b.hasAttribute('data-baixar')) starting(b);
+    else if (b.getAttribute('data-z') === 'x') closeZoom();
+    else show(zoomAt + (+b.getAttribute('data-z')));
   });
   document.addEventListener('keydown', function (e) {
     if (!zoomEl) return;
-    if (e.key === 'Escape') unzoom();
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') zoom(+zoomEl.getAttribute('data-i') + (e.key === 'ArrowLeft' ? -1 : 1));
+    if (e.key === 'Escape') closeZoom();
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') show(zoomAt + (e.key === 'ArrowLeft' ? -1 : 1));
     else if (e.key === 'Tab') { var f = [].filter.call(zoomEl.querySelectorAll('button,a'), function (x) { return x.offsetWidth; }), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
   });
+  // No celular, arrastar para o lado troca de arte (menos com a página ampliada pelos dedos)
+  var touch = null;
+  document.addEventListener('touchstart', function (e) { touch = zoomEl && e.touches.length === 1 && e.target.closest('.z-meio') ? e.touches[0] : null; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!zoomEl || !touch || (window.visualViewport && window.visualViewport.scale > 1.05)) return;
+    var end = e.changedTouches[0], x = end.clientX - touch.clientX, y = end.clientY - touch.clientY; touch = null;
+    if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) show(zoomAt + (x < 0 ? 1 : -1));
+  }, { passive: true });
+  window.addEventListener('popstate', function (e) { if (!(e.state && e.state.zoom)) closed(); });
   window.addEventListener('hashchange', function () { if (st.data) draw(); });
   var mq = window.matchMedia && window.matchMedia('(min-width:1024px)');
-  if (mq && mq.addEventListener) mq.addEventListener('change', function () { if (st.data) draw(true); });
+  if (mq && mq.addEventListener) mq.addEventListener('change', function () { if (st.data && !zoomEl) draw(true); });
 
   /* ---------- começo ---------- */
   var order = qs.get('order'), c = qs.get('c'), old = saved();
