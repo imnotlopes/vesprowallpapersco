@@ -46,6 +46,7 @@ import { PAGES } from '../data/pages';
       window.dispatchEvent(new Event('vespro-cart-clear'));
       if (!done) {
         if (window.fbq) fbq('track', 'Purchase', { value: o.value, currency: o.currency, content_name: o.name, content_ids: o.products, content_type: 'product' }, { eventID: o.id });
+        if (window.gtag) gtag('event', 'purchase', { transaction_id: String(o.id).slice(-16), value: o.value, currency: o.currency, items: (o.products || []).map(function (p) { return { item_id: p, item_name: p }; }) });
         if (window.clarity) { clarity('event', 'Purchase'); clarity('set', 'purchased', (o.products || []).join(',')); }
         try { localStorage.setItem(KEY, '1'); } catch (e) {}
       }

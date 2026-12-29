@@ -13,6 +13,7 @@ export const SITE = {
   ogImage: '/img/previews/d29.webp?v=lg1',
   metaPixelId: '1665089428567245',
   clarityId: 'yyby7xt2qu',
+  ga4Id: 'G-TPZKYJ4K6V',   // Google Analytics "VESPRO Mundo": o mesmo de todos os sites fora do Brasil
 };
 
 // Meta description sem cortar palavra no meio (o Google mostra cerca de 155 a 160 caracteres).

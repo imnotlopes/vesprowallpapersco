@@ -44,7 +44,7 @@ const ld = [
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   {preload && <link rel="preload" as="image" imagesrcset={preload.srcset} imagesizes={preload.sizes} fetchpriority="high" />}
-  <script is:inline define:vars={{ pixelId: SITE.metaPixelId, clarityId: SITE.clarityId, pageType }}>
+  <script is:inline define:vars={{ pixelId: SITE.metaPixelId, clarityId: SITE.clarityId, ga4Id: /^\/get-my-links/.test(page.path) ? '' : SITE.ga4Id, pageType }}>
     window.VESPRO = { pixelId, clarityId, pageType };
     // Pixel do Meta e Clarity: a fila (fbq, clarity) existe desde já, então nenhum evento se perde; os scripts deles
     // (cerca de 270 KB) só são baixados 1,5 s depois do carregamento, para não atrasar a imagem principal no celular.
@@ -59,6 +59,15 @@ const ld = [
       window.clarity('set', 'site', 'brand');
       window.clarity('set', 'page_type', pageType);
       later.push('https://www.clarity.ms/tag/' + clarityId);
+    }
+    // Google Analytics: o endereço vai só com os parâmetros de campanha (sessão, e-mail e chave de acesso ficam de fora)
+    if (ga4Id && /(^|\.)vesprowallpapers\.com$/.test(location.hostname)) {
+      var clean = function (u) { try { u = new URL(u); var q = new URLSearchParams(); u.searchParams.forEach(function (v, k) { if (/^(utm_\w+|gclid|gbraid|wbraid|fbclid|ttclid|src)$/.test(k)) q.append(k, v); }); q = q.toString(); return u.origin + u.pathname + (q ? '?' + q : ''); } catch (e) { return ''; } };
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', ga4Id, { page_location: clean(location.href), page_referrer: clean(document.referrer), page_type: pageType });
+      later.push('https://www.googletagmanager.com/gtag/js?id=' + ga4Id);
     }
     var loadLater = function () { setTimeout(function () { later.forEach(function (src) { var s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); }); }, pageType === 'thanks' ? 0 : 1500); };
     if (document.readyState === 'complete') loadLater(); else window.addEventListener('load', loadLater);

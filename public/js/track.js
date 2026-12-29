@@ -52,6 +52,14 @@
     var p = Object.assign({}, ctx, params || {});
     if (window.fbq) fbq('trackCustom', name, p);
     if (window.clarity) clarity('event', name);
+    // Google Analytics: nomes padrão do GA4 (o Purchase sai da página de obrigado)
+    var ga = { ClickBuy: 'add_to_cart', ReachCheckout: 'begin_checkout', FreePackSubmit: 'generate_lead' }[name];
+    if (ga && window.gtag) {
+      var g = { transport_type: 'beacon' };
+      if (p.content_name) g.items = [{ item_name: p.content_name, price: p.value }];
+      if (p.value) { g.value = p.value; g.currency = p.currency; }
+      gtag('event', ga, g);
+    }
   }
   window.vtrack = track;
 
