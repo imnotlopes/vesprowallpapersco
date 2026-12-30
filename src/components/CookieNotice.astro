@@ -1,0 +1,100 @@
+---
+// Aviso de cookies, só para quem está na Europa (pelo fuso horário do aparelho). Vai no <head>, antes de qualquer rastreador.
+// Fora da Europa nada muda: vesproCookies.pode() responde sim e os rastreadores ligam como sempre.
+// Categorias: "estatistica" (Google Analytics, Clarity) e "anuncios" (Meta e a origem da visita). O Trackify exige as duas.
+// Rastreador novo: ligar dentro de vesproCookies.quando('categoria', função). O Vercel Analytics não usa cookies e fica fora.
+---
+<style is:inline>
+  #vck{position:fixed;left:24px;bottom:24px;z-index:55;box-sizing:border-box;width:420px;max-width:calc(100% - 24px);max-height:calc(100vh - 24px);overflow:auto;background:#0d1520;color:#fff;border:1px solid rgba(217,184,120,.35);border-radius:14px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.55);font:400 14px/1.5 Inter,system-ui,sans-serif;text-align:left;letter-spacing:0}
+  #vck[hidden],#vck [hidden]{display:none!important}
+  #vck *{box-sizing:border-box}
+  #vck h2{font:italic 400 25px/1.15 "Instrument Serif",Georgia,serif;color:#fff;margin:0 0 8px;letter-spacing:0}
+  #vck p{font-size:14px;line-height:1.5;color:#d5dae0;margin:0 0 14px;max-width:none}
+  #vck .vb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #vck button{font:600 14px/1.2 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;min-height:46px;padding:10px 8px;border-radius:10px;cursor:pointer;margin:0}
+  #vck .vs{background:#f4efe6;color:#0b0f15;border:1px solid #f4efe6}
+  #vck .vl{display:block;width:100%;min-height:44px;margin:4px 0 -10px;background:none;border:0;color:#d5dae0;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+  #vck button:focus-visible,#vck input:focus-visible,.vck-link:focus-visible{outline:2px solid #d9b878;outline-offset:2px}
+  #vck h2:focus{outline:none}
+  #vck .vi{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;border-top:1px solid rgba(255,255,255,.12);padding:12px 0;margin:0}
+  #vck .vi b{font-weight:600;font-size:14px;color:#fff}
+  #vck .vi small{grid-column:1/-1;font-size:13px;line-height:1.45;color:#b9c0c8}
+  #vck .vi i{font-style:normal;font-size:12px;color:#b9c0c8}
+  #vck input{appearance:auto;-webkit-appearance:auto;width:22px;height:22px;margin:0;accent-color:#d9b878;cursor:pointer}
+  #vck .vn{font-size:13px;color:#b9c0c8}
+  .vck-link{background:none;border:0;padding:12px 0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  @media (max-width:520px){#vck{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:auto;max-width:none;padding:16px}#vck h2{font-size:23px}#vck p{margin-bottom:12px}}
+</style>
+<script is:inline>
+(function () {
+  var zona = ''; try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  var europa = /^(Europe|Arctic)\/|^Atlantic\/(Canary|Madeira|Azores|Reykjavik|Faroe|Faeroe)$|^Asia\/(Nicosia|Famagusta)$/.test(zona);
+  var fila = [], ex = null, caixa, voltar;
+  var m = document.cookie.match(/(?:^|; )vespro_cookies=e([01])a([01])/);
+  if (m) ex = { estatistica: m[1] === '1', anuncios: m[2] === '1' };
+  var pode = function (t) { return ex ? t.split(' ').every(function (x) { return ex[x]; }) : !europa; };
+  var ligar = function () { fila = fila.filter(function (f) { if (!pode(f[0])) return true; try { f[1](); } catch (e) {} }); };
+  // apaga o que os rastreadores guardaram
+  var limpar = function () {
+    var d = location.hostname, raiz = d.split('.').slice(-2).join('.');
+    document.cookie.split('; ').forEach(function (c) {
+      var n = c.split('=')[0];
+      if (/^_ga|^_gid$|^_gcl|^_cl(ck|sk)$/.test(n) ? ex.estatistica : /^_fb[pc]$/.test(n) ? ex.anuncios : /^rp_/.test(n) ? ex.estatistica && ex.anuncios : true) return;
+      ['', '; domain=' + d, '; domain=.' + d, '; domain=.' + raiz].forEach(function (x) { document.cookie = n + '=; path=/; max-age=0' + x; });
+    });
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (/^rp_/.test(k) && !(ex.estatistica && ex.anuncios) || /^(vespro_src|multiFbc|lastExternalReferrer|lastExternalReferrerTime)$/.test(k) && !ex.anuncios) localStorage.removeItem(k);
+      });
+      if (!ex.estatistica) Object.keys(sessionStorage).forEach(function (k) { if (/^_cl/.test(k)) sessionStorage.removeItem(k); });
+    } catch (e) {}
+  };
+  var fechar = function () { if (caixa) caixa.hidden = true; if (voltar) { voltar.focus(); voltar = null; } };
+  var gravar = function (e, a) {
+    var antes = ex; ex = { estatistica: e, anuncios: a };
+    document.cookie = 'vespro_cookies=e' + (+e) + 'a' + (+a) + '; path=/; max-age=15552000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    limpar(); fechar();
+    // quem retira o aceite: recarrega para o rastreador que já estava rodando parar de verdade
+    if (antes && (antes.estatistica && !e || antes.anuncios && !a)) { location.reload(); return; }
+    ligar();
+  };
+  var montar = function () {
+    caixa = document.createElement('div'); caixa.id = 'vck'; caixa.hidden = true;
+    caixa.setAttribute('role', 'dialog'); caixa.setAttribute('aria-labelledby', 'vck-t');
+    var item = function (k, t, x) { return '<label class="vi"><b>' + t + '</b>' + (k ? '<input type="checkbox" id="vck-' + k + '">' : '<i>Always on</i>') + '<small>' + x + '</small></label>'; };
+    caixa.innerHTML = '<h2 id="vck-t" tabindex="-1">Your choice on cookies</h2><p>We’d like to use cookies to understand how the site is used and which ads bring people here. That involves Google, Microsoft and Meta. Nothing runs until you accept.</p>' +
+      '<div id="vck-p" hidden>' +
+      item('', 'Necessary', 'Remember this choice, your cart and your members area.') +
+      item('e', 'Statistics', 'Google Analytics and Microsoft Clarity: pages visited, clicks and recordings of how the page is used. Kept for up to 2 years.') +
+      item('a', 'Advertising', 'Meta Pixel (Facebook and Instagram): shows which ads lead to a purchase and helps us show our ads to you. Kept for up to 90 days.') +
+      '<p class="vn">With both on, we also use Trackify, our own tool, to link a visit to the ad it came from. Kept for up to 1 year. You can change your mind at any time in “Cookie settings”, at the bottom of the page. More in our <a href="/privacy" style="color:inherit">privacy policy</a>.</p></div>' +
+      '<div class="vb"><button type="button" class="vs" id="vck-n">Reject all</button><button type="button" class="vs" id="vck-s">Accept all</button></div>' +
+      '<button type="button" class="vl" id="vck-c">Choose</button>';
+    document.body.appendChild(caixa);
+    var q = function (i) { return document.getElementById('vck-' + i); };
+    q('s').onclick = function () { gravar(true, true); };
+    q('n').onclick = function () { gravar(false, false); };
+    q('c').onclick = function () { if (q('p').hidden) detalhes(); else gravar(q('e').checked, q('a').checked); };
+    caixa.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ex) fechar(); });
+  };
+  var detalhes = function () {
+    document.getElementById('vck-p').hidden = false; document.getElementById('vck-c').textContent = 'Save my choice';
+    document.getElementById('vck-e').checked = !!ex && ex.estatistica; document.getElementById('vck-a').checked = !!ex && ex.anuncios;
+  };
+  window.vesproCookies = {
+    pode: pode,
+    quando: function (t, f) { if (pode(t)) f(); else fila.push([t, f]); }
+  };
+  // na saída da página, os rastreadores ainda regravam cookies: limpa de novo ao abrir
+  if (ex && !pode('estatistica anuncios')) limpar();
+  if (!europa && !ex) return;
+  document.addEventListener('DOMContentLoaded', function () {
+    [].forEach.call(document.querySelectorAll('.vck-link'), function (b) {
+      b.parentNode.hidden = false;
+      b.addEventListener('click', function () { voltar = b; if (!caixa) montar(); caixa.hidden = false; detalhes(); document.getElementById('vck-t').focus(); });
+    });
+    // a página de obrigado abre a área sozinha em 3 segundos: ali o aviso só atrapalharia
+    if (!ex && document.body.getAttribute('data-page-type') !== 'thanks') { montar(); caixa.hidden = false; }
+  });
+})();
+</script>

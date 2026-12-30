@@ -39,14 +39,17 @@
   var now = sourceNow();
   if (now) { if (!store.first) store.first = now; store.last = now; store.t = Date.now(); }
   if (!store.first) store.first = store.last = { source: 'direct', medium: 'none', campaign: '' };
-  try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+  // na Europa, a origem só fica guardada depois do aceite no aviso de cookies
+  var ck = window.vesproCookies || { pode: function () { return true; }, quando: function (t, f) { f(); } };
+  ck.quando('anuncios', function () { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} });
 
   var ctx = { source: store.last.source, medium: store.last.medium, first_source: store.first.source, page_type: (window.VESPRO || {}).pageType || '' };
 
-  if (window.clarity) {
+  ck.quando('estatistica', function () {
+    if (!window.clarity) return;
     clarity('set', 'source', ctx.source);
     clarity('set', 'first_source', ctx.first_source);
-  }
+  });
 
   function track(name, params) {
     var p = Object.assign({}, ctx, params || {});
@@ -66,7 +69,8 @@
   // Visualização por tipo de página
   var type = document.body.getAttribute('data-page-type');
   var VIEW = { hub: 'ViewCatalog', catalog: 'ViewCatalog', collection: 'ViewCollection', wallpaper: 'ViewWallpaper' };
-  if (VIEW[type]) track(VIEW[type], { content_name: document.title });
+  var seen = false, view = function () { if (VIEW[type] && !seen) { seen = true; track(VIEW[type], { content_name: document.title }); } };
+  ck.quando('estatistica', view); ck.quando('anuncios', view);
 
   // Cliques e formulários marcados com data-track; saída para o checkout do Stripe
   document.addEventListener('click', function (e) {

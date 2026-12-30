@@ -5,6 +5,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Cart from '../components/Cart.astro';
+import CookieNotice from '../components/CookieNotice.astro';
 import { SITE } from '../config';
 import type { PageMeta } from '../data/pages';
 import { WALLPAPERS, preview } from '../data/wallpapers';
@@ -44,33 +45,36 @@ const ld = [
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   {preload && <link rel="preload" as="image" imagesrcset={preload.srcset} imagesizes={preload.sizes} fetchpriority="high" />}
+  <CookieNotice />
   <script is:inline define:vars={{ pixelId: SITE.metaPixelId, clarityId: SITE.clarityId, ga4Id: /^\/get-my-links/.test(page.path) ? '' : SITE.ga4Id, pageType }}>
     window.VESPRO = { pixelId, clarityId, pageType };
     // Pixel do Meta e Clarity: a fila (fbq, clarity) existe desde já, então nenhum evento se perde; os scripts deles
     // (cerca de 270 KB) só são baixados 1,5 s depois do carregamento, para não atrasar a imagem principal no celular.
-    var later = [];
-    if (pixelId) {
+    // Na Europa, cada um só começa depois do aceite no aviso de cookies (CookieNotice.astro).
+    var later = function (src) {
+      var go = function () { setTimeout(function () { var s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); }, pageType === 'thanks' ? 0 : 1500); };
+      if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+    };
+    if (pixelId) vesproCookies.quando('anuncios', function () {
       !function(f){if(f.fbq)return;var n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[]}(window);
       fbq('init', pixelId); fbq('track', 'PageView');
-      later.push('https://connect.facebook.net/en_US/fbevents.js');
-    }
-    if (clarityId) {
+      later('https://connect.facebook.net/en_US/fbevents.js');
+    });
+    if (clarityId) vesproCookies.quando('estatistica', function () {
       window.clarity = window.clarity || function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};
       window.clarity('set', 'site', 'brand');
       window.clarity('set', 'page_type', pageType);
-      later.push('https://www.clarity.ms/tag/' + clarityId);
-    }
+      later('https://www.clarity.ms/tag/' + clarityId);
+    });
     // Google Analytics: o endereço vai só com os parâmetros de campanha (sessão, e-mail e chave de acesso ficam de fora)
-    if (ga4Id && /(^|\.)vesprowallpapers\.com$/.test(location.hostname)) {
+    if (ga4Id && /(^|\.)vesprowallpapers\.com$/.test(location.hostname)) vesproCookies.quando('estatistica', function () {
       var clean = function (u) { try { u = new URL(u); var q = new URLSearchParams(); u.searchParams.forEach(function (v, k) { if (/^(utm_\w+|gclid|gbraid|wbraid|fbclid|ttclid|src)$/.test(k)) q.append(k, v); }); q = q.toString(); return u.origin + u.pathname + (q ? '?' + q : ''); } catch (e) { return ''; } };
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () { window.dataLayer.push(arguments); };
       window.gtag('js', new Date());
       window.gtag('config', ga4Id, { page_location: clean(location.href), page_referrer: clean(document.referrer), page_type: pageType });
-      later.push('https://www.googletagmanager.com/gtag/js?id=' + ga4Id);
-    }
-    var loadLater = function () { setTimeout(function () { later.forEach(function (src) { var s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); }); }, pageType === 'thanks' ? 0 : 1500); };
-    if (document.readyState === 'complete') loadLater(); else window.addEventListener('load', loadLater);
+      later('https://www.googletagmanager.com/gtag/js?id=' + ga4Id);
+    });
   </script>
   <title>{page.title}</title>
   <meta name="description" content={page.description} />
@@ -91,7 +95,7 @@ const ld = [
   <link rel="stylesheet" href={FONTS} media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href={FONTS} /></noscript>
   {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
-  {!/^\/(thank-you|members|get-my-links)/.test(page.path) && <script is:inline async src="https://rastreamento-proprio.lopezads.workers.dev/u.js" data-links="checkout"></script>}
+  {!/^\/(thank-you|members|get-my-links)/.test(page.path) && <script is:inline>vesproCookies.quando('estatistica anuncios', function () { var s = document.createElement('script'); s.async = true; s.src = 'https://rastreamento-proprio.lopezads.workers.dev/u.js'; s.setAttribute('data-links', 'checkout'); document.head.appendChild(s); });</script>}
 </head>
 <body data-page-type={pageType}>
   <Header />
